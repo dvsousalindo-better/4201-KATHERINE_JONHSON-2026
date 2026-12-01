@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Katherine Johnson - Site</title>
+    <meta name="description" content="Exposição científica interativa sobre Katherine Johnson, suas contribuições matemáticas para a NASA e seu legado histórico. Projeto desenvolvido para a Semana Nacional de Ciência e Tecnologia (SNCT).">
+
+    <!-- Google Fonts: Space Grotesk & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="STYLE.CSS">
+</head>
+<body>
+
+    <!-- Fundo Espacial Animado -->
+    <canvas id="starfield-canvas"></canvas>
+    <div class="cosmic-glow glow-purple"></div>
+    <div class="cosmic-glow glow-orange"></div>
+
+    <!-- ======================================================================
+         NAVBAR INSTITUCIONAL SNCT
+         ====================================================================== -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-snct fixed-top">
+        <div class="container">
+            <a class="navbar-brand-badge" href="#inicio">
+                <span class="brand-orbit-icon"><i class="bi bi-rocket-takeoff-fill"></i></span>
+                <span>SNCT <span class="text-warning">·</span> KATHERINE JOHNSON</span>
+            </a>
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Alternar navegação">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav gap-1 mt-2 mt-lg-0">
+                    <li class="nav-item"><a class="nav-link active" href="#inicio">Início</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#contexto">História & Contexto</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#matematica">Cálculos & Simulador</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#missoes">Missões NASA</a></li>
+                    <li class="nav-item"><a class="nav-link text-info fw-semibold" href="#xequemate">Momentos Decisivos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#linhadotempo">Linha do Tempo</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#legado">Legado</a></li>
+                    <li class="nav-item"><a class="nav-link text-warning fw-semibold" href="#equipe">Equipe SNCT</a></li>
+                    <li class="nav-item"><a class="nav-link text-warning fw-semibold" href="simulacao.html">Simulação 3D & MiniJogos</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ======================================================================
+         RÉGUA DE TELEMETRIA ORBITAL (NAVEGAÇÃO INOVADORA SEM SETINHA FEIA)
+         ====================================================================== -->
+    <aside class="telemetry-rail" id="telemetryRail" aria-label="Controle de Telemetria e Navegação da Página">
+        <span class="telemetry-section-tag" id="telemetrySectionName">01 · INÍCIO</span>
+
+        <button type="button" class="telemetry-step-btn" id="btnPrevSection" title="Subir para seção anterior" aria-label="Subir para seção anterior">
+            <i class="bi bi-chevron-bar-up"></i>
+        </button>
+
+        <div class="telemetry-track-wrapper" id="telemetryTrackWrapper" title="Arraste ou clique para navegar pela exposição">
+            <div class="telemetry-track" id="telemetryTrack">
+                <div class="telemetry-fill" id="telemetryFill"></div>
+                <div class="telemetry-nodes" id="telemetryNodes"></div>
+                <div class="telemetry-thumb" id="telemetryThumb"></div>
+            </div>
+        </div>
+
+        <button type="button" class="telemetry-step-btn" id="btnNextSection" title="Avançar para próxima seção" aria-label="Avançar para próxima seção">
+            <i class="bi bi-chevron-bar-down"></i>
+        </button>
+
+        <span class="telemetry-pct" id="telemetryPct">0%</span>
+    </aside>
+
+    <!-- ======================================================================
+         1. HERO SECTION — PITCH DE IMPACTO & APRESENTAÇÃO CINEMATOGRÁFICA
+         ====================================================================== -->
+    <header id="inicio" class="hero-section">
+        <div class="container">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-7 reveal">
+                    <div class="badge-snct mb-3">
+                        <i class="bi bi-stars"></i>
+                        <span>Semana Nacional de Ciência e Tecnologia • Exposição Digital</span>
+                    </div>
+                    <h1 class="hero-title">
+                        A Matemática que Levou a <span class="gradient-text-gold">Humanidade às Estrelas</span>
+                    </h1>
+                    <p class="lead text-secondary mb-4" style="font-size: 1.15rem;">
+                        Antes dos supercomputadores modernos, a conquista do espaço dependia do brilho da mente humana. Conheça <strong>Katherine Johnson</strong>, a matemática da NASA cujos cálculos de geometria analítica definiram janelas de lançamento, trajetórias orbitais e o retorno seguro dos primeiros astronautas norte-americanos.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-3 mb-5">
+                        <a href="#matematica" class="btn-stellar">
+                            <i class="bi bi-cpu-fill"></i>
+                            <span>Testar Simulador Orbital</span>
+                        </a>
+                        <a href="#contexto" class="btn-cosmic-outline">
+                            <i class="bi bi-journal-richtext"></i>
+                            <span>Explorar a Trajetória</span>
+                        </a>
+                    </div>
+
+                    <!-- Contadores de Impacto -->
+                    <div class="row g-3">
+                        <div class="col-6 col-sm-3">
+                            <div class="stat-pill">
+                                <div class="stat-number" data-target="1918">0</div>
+                                <div class="small text-secondary mt-1">Nascimento (EUA)</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-sm-3">
+                            <div class="stat-pill">
+                                <div class="stat-number" data-target="33">0</div>
+                                <div class="small text-secondary mt-1">Anos na NACA/NASA</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-sm-3">
+                            <div class="stat-pill">
+                                <div class="stat-number" data-target="18">0</div>
+                                <div class="small text-secondary mt-1">Anos na Graduação</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-sm-3">
+                            <div class="stat-pill">
+                                <div class="stat-number" data-target="2015">0</div>
+                                <div class="small text-secondary mt-1">Medalha da Liberdade</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fotografia Histórica em Moldura HUD -->
+                <div class="col-lg-5 reveal">
+                    <div class="hud-portrait-frame">
+                        <span class="hud-corner hud-tl"></span>
+                        <span class="hud-corner hud-tr"></span>
+                        <span class="hud-corner hud-bl"></span>
+                        <span class="hud-corner hud-br"></span>
+
+                        <div class="hud-portrait-inner">
+                            <img
+                                src="https://www.nasa.gov/wp-content/uploads/2016/11/26646856911_ca242812ee_o_1.jpg"
+                                alt="Fotografia oficial da NASA de Katherine Johnson no Centro de Pesquisa Langley"
+                                class="zoomable-photo"
+                                data-caption="Katherine Coleman Goble Johnson no Centro de Pesquisa Langley da NASA — Arquivo Histórico Oficial."
+                                onerror="this.onerror=null; this.src='https://placehold.co/600x720/081026/fbbf24?text=Katherine+Johnson%0ANASA+Langley+Research+Center';"
+                            >
+                            <div class="hud-overlay-caption">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="badge bg-warning text-dark fw-bold">ARQUIVO OFICIAL NASA</span>
+                                    <span class="small text-info font-display"><i class="bi bi-zoom-in me-1"></i>CLIQUE P/ AMPLIAR</span>
+                                </div>
+                                <p class="small text-light mb-0">
+                                    <strong>Katherine Coleman Goble Johnson (1918–2020)</strong> — Matemática e pesquisadora aeroespacial da Divisão de Pesquisa de Voo.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ======================================================================
+         2. CONTEXTO HISTÓRICO & TRAJETÓRIA ACADÊMICA
+         ====================================================================== -->
+    <section id="contexto" class="section-padding">
+        <div class="container">
+            <div class="text-center max-w-3xl mx-auto mb-5 reveal">
+                <span class="badge-snct mb-2"><i class="bi bi-globe-americas"></i> Contexto Histórico &amp; Superação</span>
+                <h2 class="display-5 fw-bold mt-2">Talento Extraordinário Contra Barreiras Históricas</h2>
+                <p class="text-secondary lead">
+                    Para compreender a grandeza das conquistas de Katherine Johnson, é preciso observar o cenário social e científico dos Estados Unidos em meados do século XX.
+                </p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-4 reveal">
+                    <div class="glass-card">
+                        <div class="d-inline-flex align-items-center justify-content-center rounded-3 p-3 mb-3" style="background: rgba(124, 58, 237, 0.2); color: var(--purple-glow);">
+                            <i class="bi bi-mortarboard-fill fs-3"></i>
+                        </div>
+                        <h3 class="h4 fw-bold mb-3">Genialidade Precoce</h3>
+                        <p class="text-secondary mb-0">
+                            Nascida em White Sulphur Springs, Virgínia Ocidental, em 1918, Katherine demonstrava fascínio por números desde a infância. Como sua cidade não oferecia ensino médio para estudantes negros, sua família mudou-se para garantir sua educação. Ela concluiu o ensino médio aos 14 anos e graduou-se <em>summa cum laude</em> em Matemática e Francês aos <strong>18 anos</strong> pela West Virginia State College.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-4 reveal">
+                    <div class="glass-card">
+                        <div class="d-inline-flex align-items-center justify-content-center rounded-3 p-3 mb-3" style="background: rgba(249, 115, 22, 0.2); color: var(--orange-orbital);">
+                            <i class="bi bi-shield-exclamation fs-3"></i>
+                        </div>
+                        <h3 class="h4 fw-bold mb-3">Segregação e Desigualdade</h3>
+                        <p class="text-secondary mb-0">
+                            Durante décadas, leis segregacionistas (<em>Jim Crow</em>) impunham barreiras severas a profissionais negros e mulheres na ciência. Ao ingressar na NACA (predecessora da NASA) em 1953, Katherine atuou inicialmente na unidade segregada <strong>West Area Computing</strong>, utilizando refeitórios e banheiros separados, enquanto enfrentava uma cultura institucional que raramente permitia mulheres em reuniões técnicas de engenharia.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-4 reveal">
+                    <div class="glass-card">
+                        <div class="d-inline-flex align-items-center justify-content-center rounded-3 p-3 mb-3" style="background: rgba(251, 191, 36, 0.2); color: var(--gold-stellar);">
+                            <i class="bi bi-award-fill fs-3"></i>
+                        </div>
+                        <h3 class="h4 fw-bold mb-3">Rigor Científico Indispensável</h3>
+                        <p class="text-secondary mb-0">
+                            Com domínio excepcional de geometria analítica e equações diferenciais, Katherine passou a integrar a Divisão de Pesquisa de Voo. Sua insistência em participar dos <em>briefings</em> técnicos e sua precisão impecável romperam barreiras institucionais, tornando-a uma das principais referências matemáticas nas equipes que projetaram a corrida espacial norte-americana.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         3. A MATEMÁTICA DAS ÓRBITAS + SIMULADOR INTERATIVO SNCT
+         ====================================================================== -->
+    <section id="matematica" class="section-padding">
+        <div class="container">
+            <div class="row align-items-center g-5 mb-5">
+                <div class="col-lg-6 reveal">
+                    <span class="badge-snct mb-2"><i class="bi bi-calculator-fill"></i> Engenharia &amp; Mecânica Celeste</span>
+                    <h2 class="display-5 fw-bold mt-2 mb-4">Como Funcionavam os Cálculos Espaciais?</h2>
+                    <p class="text-secondary">
+                        Colocar uma espaçonave em órbita e trazê-la de volta com segurança exige resolver problemas complexos de <strong>geometria analítica tridimensional</strong>. A Terra gira em torno de seu eixo, desloca-se ao redor do Sol, e a atmosfera exerce arrasto variável sobre a cápsula.
+                    </p>
+                    <p class="text-secondary">
+                        Antes da consolidação dos computadores eletrônicos digitais, mulheres matemáticas chamadas de <strong>"computadores humanos"</strong> realizavam cálculos manuais extensos usando réguas de cálculo, tabelas trigonométricas e calculadoras mecânicas Friden.
+                    </p>
+
+                    <div class="row g-3 mt-3">
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-4 border border-secondary border-opacity-25 bg-dark bg-opacity-50">
+                                <h4 class="h6 text-warning fw-bold mb-1"><i class="bi bi-compass me-1"></i> Janela de Lançamento</h4>
+                                <p class="small text-secondary mb-0">Cálculo do instante exato de decolagem para que a cápsula intercepte a órbita planejada.</p>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-4 border border-secondary border-opacity-25 bg-dark bg-opacity-50">
+                                <h4 class="h6 text-info fw-bold mb-1"><i class="bi bi-bullseye me-1"></i> Ponto de Reentrada</h4>
+                                <p class="small text-secondary mb-0">Definição do ângulo preciso de retorno atmosférico para pouso na área de resgate no oceano.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulador Interativo para Visitantes da Feira SNCT -->
+                <div class="col-lg-6 reveal">
+                    <div class="simulator-box">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                            <div>
+                                <span class="badge bg-warning text-dark fw-bold mb-1">O TESTE DECISIVO • SNCT</span>
+                                <h3 class="h5 fw-bold mb-0">Simulador de Reentrada &amp; Janela de Resgate</h3>
+                            </div>
+                            <span class="small text-warning font-display" id="simStatusBadge">RISCO ORBITAL DETECTADO</span>
+                        </div>
+
+                        <div id="orbit-canvas-container" class="mb-3">
+                            <canvas id="orbit-canvas"></canvas>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-6">
+                                <label for="launchAngle" class="form-label small text-secondary d-flex justify-content-between">
+                                    <span>Ângulo de Reentrada Atmosférica</span>
+                                    <strong class="text-warning" id="angleVal">24.0°</strong>
+                                </label>
+                                <input type="range" class="form-range" id="launchAngle" min="10" max="60" value="24">
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="orbitalVel" class="form-label small text-secondary d-flex justify-content-between">
+                                    <span>Janela de Resgate (Sincronia)</span>
+                                    <strong class="text-info" id="velVal">64%</strong>
+                                </label>
+                                <input type="range" class="form-range" id="orbitalVel" min="50" max="100" value="64">
+                            </div>
+                        </div>
+
+                        <div class="telemetry-readout mb-3" id="simReadout">
+                            <span class="text-secondary">TELEMETRIA:</span> <span class="text-warning">Sem precisão matemática, a cápsula desvia da área de resgate no oceano! Ajuste ou acione o cálculo de Katherine Johnson.</span>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn-stellar flex-grow-1 justify-content-center" id="btnCalibrateOrbit">
+                                <i class="bi bi-check2-circle"></i>
+                                <span>Executar Cálculo de Katherine Johnson (Executar)</span>
+                            </button>
+                            <button type="button" class="btn-cosmic-outline" id="btnResetOrbit" title="Simular falha do computador IBM">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         4. MISSÕES HISTÓRICAS DA NASA + GALERIA FOTOGRÁFICA REAL (APOLLO 11 & MERCURY)
+         ====================================================================== -->
+    <section id="missoes" class="section-padding">
+        <div class="container">
+            <div class="text-center max-w-3xl mx-auto mb-5 reveal">
+                <span class="badge-snct mb-2"><i class="bi bi-rocket-fill"></i> Galeria &amp; Contribuições Científicas</span>
+                <h2 class="display-5 fw-bold mt-2">Missões Históricas da NASA</h2>
+                <p class="text-secondary lead">
+                    Em trabalho colaborativo com milhares de engenheiros e equipes de computação da NASA, Katherine Johnson realizou cálculos decisivos que garantiram a segurança e o retorno das missões mais emblemáticas da história. Clique nas imagens para ampliar durante a apresentação.
+                </p>
+            </div>
+
+            <div class="row g-4">
+                <!-- Card 1: Friendship 7 / Projeto Mercury -->
+                <div class="col-lg-4 reveal">
+                    <div class="glass-card d-flex flex-column p-0 overflow-hidden">
+                        <div class="position-relative" style="height: 225px; background: #081026;">
+                            <img
+                                src="https://spacecenter.org/wp-content/uploads/2019/02/62ma6-55_small-4.jpg"
+                                alt="Cápsula espacial Friendship 7 da missão orbital de John Glenn em 1962"
+                                class="w-100 h-100 object-fit-cover zoomable-photo"
+                                style="cursor: zoom-in;"
+                                data-caption="Missão Friendship 7 (Projeto Mercury, 1962) — Primeiro voo orbital norte-americano tripulado por John Glenn."
+                                onerror="this.onerror=null; this.src='https://placehold.co/800x500/081026/fbbf24?text=Friendship+7+%E2%80%A2+Projeto+Mercury+1962';"
+                            >
+                            <span class="badge bg-dark bg-opacity-75 text-warning border border-warning border-opacity-50 position-absolute top-0 start-0 m-3">MERCURY • 1961–1962</span>
+                            <span class="badge bg-dark bg-opacity-75 text-light position-absolute bottom-0 end-0 m-2"><i class="bi bi-arrows-fullscreen"></i></span>
+                        </div>
+                        <div class="p-4 d-flex flex-column flex-grow-1">
+                            <h3 class="h4 fw-bold mb-1">Freedom 7 &amp; Friendship 7</h3>
+                            <p class="small text-warning fw-semibold mb-3">Trajetórias de Lançamento, Órbita e Resgate</p>
+                            <p class="text-secondary flex-grow-1 small">
+                                Calculou a trajetória suborbital do primeiro americano no espaço (Alan Shepard, <em>Freedom 7</em>) e validou manualmente os cálculos orbitais do computador IBM 7090 para o voo orbital de John Glenn (<em>Friendship 7</em>), assegurando o ponto exato de amaragem no Atlântico.
+                            </p>
+                            <div class="pt-3 mt-2 border-top border-secondary border-opacity-25 small text-info">
+                                <i class="bi bi-patch-check-fill me-1"></i> Validação humana decisiva para o lançamento
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Lançamento Saturn V / Apollo 11 -->
+                <div class="col-lg-4 reveal">
+                    <div class="glass-card d-flex flex-column p-0 overflow-hidden" style="border-color: rgba(251, 191, 36, 0.35);">
+                        <div class="position-relative" style="height: 225px; background: #081026;">
+                            <img
+                                src="https://cdn.mos.cms.futurecdn.net/H4Cf4WhkLg5moYmHw7wZ4K.jpg"
+                                alt="Lançamento histórico do foguete Saturn V na missão Apollo 11 em julho de 1969"
+                                class="w-100 h-100 object-fit-cover zoomable-photo"
+                                style="cursor: zoom-in;"
+                                data-caption="Decolagem do foguete Saturn V (Apollo 11, 16 de julho de 1969) — Rumo à primeira alunissagem tripulada."
+                                onerror="this.onerror=null; this.src='https://placehold.co/800x500/081026/f97316?text=Foguete+Saturn+V+%E2%80%A2+Apollo+11+1969';"
+                            >
+                            <span class="badge bg-warning text-dark fw-bold position-absolute top-0 start-0 m-3">APOLLO 11 • LANÇAMENTO</span>
+                            <span class="badge bg-dark bg-opacity-75 text-light position-absolute bottom-0 end-0 m-2"><i class="bi bi-arrows-fullscreen"></i></span>
+                        </div>
+                        <div class="p-4 d-flex flex-column flex-grow-1">
+                            <h3 class="h4 fw-bold mb-1">Missão Apollo 11: Decolagem</h3>
+                            <p class="small text-warning fw-semibold mb-3">Janela de Transferência Terra–Lua</p>
+                            <p class="text-secondary flex-grow-1 small">
+                                O lançamento do gigantesco foguete Saturn V exigia precisão absoluta de tempo e ângulo para que a espaçonave interceptasse a Lua em movimento a 384.400 km da Terra. Katherine integrou a equipe responsável pelas equações de trajetória translunar e retorno atmosférico.
+                            </p>
+                            <div class="pt-3 mt-2 border-top border-secondary border-opacity-25 small text-warning">
+                                <i class="bi bi-rocket-takeoff-fill me-1"></i> Precisão milimétrica na janela lunar
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: Módulo Lunar Eagle / Superfície da Lua -->
+                <div class="col-lg-4 reveal">
+                    <div class="glass-card d-flex flex-column p-0 overflow-hidden">
+                        <div class="position-relative" style="height: 225px; background: #081026;">
+                            <img
+                                src="https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Buzz_Aldrin_and_Apollo_11_Lunar_Lander%2C_AS11-40-5927.jpg/1280px-Buzz_Aldrin_and_Apollo_11_Lunar_Lander%2C_AS11-40-5927.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail"
+                                alt="Astronauta Buzz Aldrin e o Módulo Lunar Eagle da Apollo 11 na superfície da Lua"
+                                class="w-100 h-100 object-fit-cover zoomable-photo"
+                                style="cursor: zoom-in;"
+                                data-caption="Buzz Aldrin e o Módulo Lunar Eagle na Lua (Apollo 11, 20 de julho de 1969) — Sincronização orbital calculada em Langley."
+                                onerror="this.onerror=null; this.src='https://placehold.co/800x500/081026/38bdf8?text=M%C3%B3dulo+Lunar+Eagle+%E2%80%A2+Apollo+11';"
+                            >
+                            <span class="badge bg-info text-dark fw-bold position-absolute top-0 start-0 m-3">APOLLO 11 • SUPERFÍCIE LUNAR</span>
+                            <span class="badge bg-dark bg-opacity-75 text-light position-absolute bottom-0 end-0 m-2"><i class="bi bi-arrows-fullscreen"></i></span>
+                        </div>
+                        <div class="p-4 d-flex flex-column flex-grow-1">
+                            <h3 class="h4 fw-bold mb-1">Módulo Lunar Eagle &amp; Retorno</h3>
+                            <p class="small text-warning fw-semibold mb-3">Acoplamento em Órbita Lunar</p>
+                            <p class="text-secondary flex-grow-1 small">
+                                Após o pouso na Lua, o estágio de subida do Módulo Lunar <em>Eagle</em> precisava encontrar o Módulo de Comando <em>Columbia</em> em órbita lunar. Os cálculos de encontro orbital de Katherine foram vitais para esse acoplamento — e serviram de base no resgate da Apollo 13.
+                            </p>
+                            <div class="pt-3 mt-2 border-top border-secondary border-opacity-25 small text-info">
+                                <i class="bi bi-moon-stars-fill me-1"></i> Sincronização essencial para voltar à Terra
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         4.5 A PRECISÃO ABSOLUTA 
+         ====================================================================== -->
+    <section id="xequemate" class="section-padding">
+        <div class="container">
+            <div class="p-4 p-lg-5 rounded-4 reveal" style="background: linear-gradient(145deg, rgba(16, 10, 38, 0.94), rgba(9, 20, 48, 0.94)); border: 1px solid rgba(251, 191, 36, 0.45); box-shadow: 0 25px 65px rgba(0,0,0,0.65), 0 0 40px rgba(249, 115, 22, 0.14);">
+                <div class="row align-items-center mb-4">
+                    <div class="col-lg-8">
+                        <span class="badge-snct mb-2"><i class="bi bi-lightning-charge-fill"></i> Clímax Científico • Risco Zero</span>
+                        <h2 class="display-5 fw-bold mt-2">A Precisão Absoluta: <span class="gradient-text-gold">O Cálculo que Salvou Vidas</span></h2>
+                        <p class="text-secondary lead mb-0">
+                            No espaço, não existe margem para tentativa e erro. Um desvio mínimo transforma uma missão histórica em tragédia irreversível. Veja os três momentos em que a precisão matemática de Katherine Johnson decidiu o destino das tripulações:
+                        </p>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="hud-portrait-inner">
+                         <img
+                              src="https://www.nasa.gov/wp-content/uploads/2023/03/26646853631_e80657ee19_o-2.jpg?w=1041"
+                              alt="Fotografia oficial da NASA de Katherine Johnson no Centro de Pesquisa Langley"
+                              class="zoomable-photo"
+                              data-caption="Katherine Coleman Goble Johnson no Centro de Pesquisa Langley da NASA — Arquivo Histórico Oficial."
+                              onerror="this.onerror=null; this.src='https://placehold.co/600x720/081026/fbbf24?text=Katherine+Johnson%0ANASA+Langley+Research+Center';"
+                         >
+                         <div class="hud-overlay-caption">
+                         <div class="d-flex justify-content-between align-items-center mb-1">
+                         </div>
+                       </div>
+                    </div>
+                </div>
+
+                <div class="row g-4 mt-1">
+                    <!-- Ato 1 -->
+                    <div class="col-lg-4">
+                        <div class="h-100 p-4 rounded-4" style="background: rgba(4, 8, 20, 0.72); border: 1px solid rgba(249, 115, 22, 0.35);">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <span class="badge bg-danger bg-opacity-25 text-warning border border-warning border-opacity-50">ATO 01 • RISCO MORTAL</span>
+                                <i class="bi bi-exclamation-triangle-fill text-warning fs-4"></i>
+                            </div>
+                            <h3 class="h5 fw-bold text-white mb-2">Friendship 7: Sair da Órbita para Sobreviver</h3>
+                            <p class="small text-secondary mb-3">
+                                Em 1962, o novo computador IBM 7090 da NASA apresentava oscilações nos dados de reentrada. Se o ângulo de saída da órbita errasse por uma fração de grau, a cápsula queimaria pelo atrito atmosférico ou ricochetearia para o espaço profundo, longe dos navios de resgate.
+                            </p>
+                            <div class="p-3 rounded-3" style="background: rgba(251, 191, 36, 0.08); border-left: 3px solid var(--gold-stellar);">
+                                <p class="small text-light fst-italic mb-0">
+                                    <strong>A Virada:</strong> John Glenn recusou-se a decolar até Katherine conferir cada número à mão. Com seus cálculos exatos, a cápsula saiu da órbita e pousou a poucos quilômetros da equipe de resgate.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ato 2 -->
+                    <div class="col-lg-4">
+                        <div class="h-100 p-4 rounded-4" style="background: rgba(4, 8, 20, 0.72); border: 1px solid rgba(251, 191, 36, 0.45);">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <span class="badge bg-warning text-dark fw-bold">ATO 02 • APOLLO 11 (1969)</span>
+                                <i class="bi bi-bullseye text-warning fs-4"></i>
+                            </div>
+                            <h3 class="h5 fw-bold text-white mb-2">O Encontro Impossível na Órbita da Lua</h3>
+                            <p class="small text-secondary mb-3">
+                                Depois de pisar na Lua, Neil Armstrong e Buzz Aldrin precisavam decolar no Módulo Lunar <em>Eagle</em> e acoplar com o Módulo de Comando <em>Columbia</em>, que orbitava a Lua a mais de 5.800 km/h. Sem sincronia perfeita, ficariam presos na órbita lunar sem volta.
+                            </p>
+                            <div class="p-3 rounded-3" style="background: rgba(251, 191, 36, 0.08); border-left: 3px solid var(--gold-stellar);">
+                                <p class="small text-light fst-italic mb-0">
+                                    <strong>A Virada:</strong> As equações de encontro orbital calculadas por Katherine e sua equipe permitiram o acoplamento perfeito e o retorno seguro dos primeiros humanos que caminharam na Lua.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ato 3 -->
+                    <div class="col-lg-4">
+                        <div class="h-100 p-4 rounded-4" style="background: rgba(4, 8, 20, 0.72); border: 1px solid rgba(56, 189, 248, 0.35);">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-50">ATO 03 • APOLLO 13 (1970)</span>
+                                <i class="bi bi-life-preserver text-info fs-4"></i>
+                            </div>
+                            <h3 class="h5 fw-bold text-white mb-2">Contingência Crítica e Resgate no Escuro</h3>
+                            <p class="small text-secondary mb-3">
+                                Quando uma explosão num tanque de oxigênio obrigou a tripulação da Apollo 13 a desligar os computadores principais para economizar energia, os astronautas precisaram navegar manualmente usando as estrelas para corrigir a rota de volta à Terra.
+                            </p>
+                            <div class="p-3 rounded-3" style="background: rgba(56, 189, 248, 0.08); border-left: 3px solid var(--cyan-telemetry);">
+                                <p class="small text-light fst-italic mb-0">
+                                    <strong>A Virada:</strong> Os procedimentos e tabelas de navegação manual desenvolvidos por Katherine Johnson serviram de guia de emergência para trazer os três astronautas vivos para casa.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         5. LINHA DO TEMPO (1918 – 2020)
+         ====================================================================== -->
+    <section id="linhadotempo" class="section-padding">
+        <div class="container">
+            <div class="row g-5">
+                <div class="col-lg-5 reveal">
+                    <span class="badge-snct mb-2"><i class="bi bi-clock-history"></i> Cronologia Científica</span>
+                    <h2 class="display-5 fw-bold mt-2 mb-3">Mais de um Século de Impacto (1918–2020)</h2>
+                    <p class="text-secondary mb-4">
+                        Acompanhe os marcos que transformaram uma jovem apaixonada por contar estrelas na Virgínia Ocidental em um ícone mundial da ciência, tecnologia, engenharia e matemática (STEM).
+                    </p>
+                    <div class="glass-card" style="height: auto;">
+                        <blockquote class="mb-3 fst-italic text-light" style="font-size: 1.08rem;">
+                            “Nós sempre teremos a ciência, a engenharia e a tecnologia conosco. E sempre, sempre haverá matemática.”
+                        </blockquote>
+                        <footer class="small text-warning fw-bold">— Katherine Johnson, em entrevista à NASA</footer>
+                    </div>
+                </div>
+
+                <div class="col-lg-7 reveal">
+                    <div class="timeline-wrapper">
+                        <div class="timeline-item">
+                            <div class="timeline-marker"></div>
+                            <span class="timeline-year">1918</span>
+                            <h4 class="h5 fw-bold">Nascimento em White Sulphur Springs</h4>
+                            <p class="text-secondary small mb-0">Nasce em 26 de agosto de 1918, nos EUA, revelando desde cedo extraordinária aptidão para os números.</p>
+                        </div>
+
+                        <div class="timeline-item">
+                            <div class="timeline-marker"></div>
+                            <span class="timeline-year">1937</span>
+                            <h4 class="h5 fw-bold">Graduação com Honras aos 18 Anos</h4>
+                            <p class="text-secondary small mb-0">Forma-se com distinção máxima em Matemática e Francês na West Virginia State College, sob mentoria do Dr. William Schieffelin Claytor.</p>
+                        </div>
+
+                        <div class="timeline-item">
+                            <div class="timeline-marker"></div>
+                            <span class="timeline-year">1953</span>
+                            <h4 class="timeline-year ms-1 bg-info">NACA / NASA</h4>
+                            <h4 class="h5 fw-bold">Ingresso no Centro de Pesquisa Langley</h4>
+                            <p class="text-secondary small mb-0">Inicia sua carreira como matemática na seção <em>West Area Computing</em> e logo é transferida para a Divisão de Pesquisa de Voo.</p>
+                        </div>
+
+                        <div class="timeline-item">
+                            <div class="timeline-marker"></div>
+                            <span class="timeline-year">1961 – 1962</span>
+                            <h4 class="h5 fw-bold">Projetos Mercury: Freedom 7 e Friendship 7</h4>
+                            <p class="text-secondary small mb-0">Calcula a trajetória do voo suborbital de Alan Shepard e valida os cálculos orbitais do histórico voo de John Glenn.</p>
+                        </div>
+
+                        <div class="timeline-item">
+                            <div class="timeline-marker"></div>
+                            <span class="timeline-year">1969</span>
+                            <h4 class="h5 fw-bold">Apollo 11 e a Conquista da Lua</h4>
+                            <p class="text-secondary small mb-0">Participa dos cálculos de encontro orbital lunar que permitiram o acoplamento entre os módulos da missão Apollo 11.</p>
+                        </div>
+
+                        <div class="timeline-item">
+                            <div class="timeline-marker"></div>
+                            <span class="timeline-year">1986</span>
+                            <h4 class="h5 fw-bold">Aposentadoria após 33 Anos de Serviço</h4>
+                            <p class="text-secondary small mb-0">Encerra sua atuação oficial na NASA após contribuir também para o programa do Ônibus Espacial (Space Shuttle).</p>
+                        </div>
+
+                        <div class="timeline-item mb-0">
+                            <div class="timeline-marker"></div>
+                            <span class="timeline-year">2015 – 2020</span>
+                            <h4 class="h5 fw-bold">Medalha Presidencial da Liberdade e Legado Eterno</h4>
+                            <p class="text-secondary small mb-0">Recebe a maior honraria civil dos EUA em 2015, ganha um centro computacional com seu nome na NASA em 2017 e falece aos 101 anos em 2020, deixando um legado imortal.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         6. LEGADO 
+         ====================================================================== -->
+    <section id="legado" class="section-padding">
+        <div class="container">
+            <div class="glass-card p-4 p-lg-5 reveal" style="border-color: rgba(251, 191, 36, 0.35); background: linear-gradient(135deg, rgba(13, 23, 52, 0.88), rgba(35, 16, 68, 0.85));">
+                <div class="row align-items-center g-4">
+                    <div class="col-lg-8">
+                        <span class="badge-snct mb-3"><i class="bi bi-trophy-fill"></i> Legado para a Ciência &amp; Sociedade</span>
+                        <h2 class="display-6 fw-bold mb-3">Como a Katherine Johnson transformou a ciência e a sociedade?</h2>
+                        <p class="text-secondary mb-3">
+                            A trajetória de Katherine Johnson mostra o verdadeiro propósito da <strong>SNCT</strong>: provar que o conhecimento científico transforma realidades, rompe barreiras sociais e abre fronteiras antes consideradas inalcançáveis.
+                        </p>
+                        <p class="text-secondary mb-0">
+                            Em 2017, a NASA inaugurou o <strong>Katherine G. Johnson Computational Research Facility</strong> em Hampton, Virgínia, eternizando seu nome no coração da pesquisa aeroespacial moderna e inspirando milhões de jovens — especialmente meninas e estudantes negros — a ocuparem seu espaço na ciência e na tecnologia.
+                        </p>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="p-4 rounded-4 text-center" style="background: rgba(4, 8, 20, 0.65); border: 1px solid rgba(251, 191, 36, 0.3);">
+                            <i class="bi bi-award text-warning" style="font-size: 3.2rem;"></i>
+                            <h3 class="h5 fw-bold mt-2 mb-2">Reconhecimentos</h3>
+                            <ul class="list-unstyled small text-secondary text-start mb-0 d-flex flex-column gap-2">
+                                <li><i class="bi bi-star-fill text-warning me-2"></i>Medalha Presidencial da Liberdade (2015)</li>
+                                <li><i class="bi bi-star-fill text-warning me-2"></i>Medalha de Ouro do Congresso dos EUA (2019)</li>
+                                <li><i class="bi bi-star-fill text-warning me-2"></i>Prêmio NASA Lunar Orbiter Spacecraft</li>
+                                <li><i class="bi bi-star-fill text-warning me-2"></i>Centro de Pesquisa Computacional NASA Langley</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         7. EQUIPE DE DESENVOLVIMENTO 
+         ====================================================================== -->
+    <section id="equipe" class="section-padding team-section">
+        <div class="container">
+            <div class="text-center max-w-3xl mx-auto mb-5 reveal">
+                <span class="badge-snct mb-2"><i class="bi bi-people-fill"></i> Autoria &amp; Desenvolvimento</span>
+                <h2 class="display-5 fw-bold mt-2">Equipe do Projeto — SNCT</h2>
+                <p class="text-secondary lead">
+                    Exposição científica pesquisada e desenvolvida pelos estudantes integrantes da equipe apresentadora.
+                </p>
+            </div>
+
+            <div class="row g-4 justify-content-center">
+    
+                <div class="col-6 col-md-4 col-lg-2 flex-lg-grow-1 reveal">
+                    <div class="member-card">
+                        <div class="member-avatar">AB</div>
+                        <h3 class="h5 fw-bold mb-1">Abraão</h3>
+                        <p class="small text-warning fw-semibold mb-2">Desenvolvedor</p>
+                        <span class="badge bg-dark border border-secondary border-opacity-50 text-secondary">Equipe SNCT</span>
+                    </div>
+                </div>
+
+
+                <div class="col-6 col-md-4 col-lg-2 flex-lg-grow-1 reveal">
+                    <div class="member-card">
+                        <div class="member-avatar" style="background: linear-gradient(135deg, #2563eb, #7c3aed);">DA</div>
+                        <h3 class="h5 fw-bold mb-1">Daniel</h3>
+                        <p class="small text-warning fw-semibold mb-2">Desenvolvedor</p>
+                        <span class="badge bg-dark border border-secondary border-opacity-50 text-secondary">Equipe SNCT</span>
+                    </div>
+                </div>
+
+            
+                <div class="col-6 col-md-4 col-lg-2 flex-lg-grow-1 reveal">
+                    <div class="member-card">
+                        <div class="member-avatar" style="background: linear-gradient(135deg, #d97706, #ea580c);">GA</div>
+                        <h3 class="h5 fw-bold mb-1">Gabriel</h3>
+                        <p class="small text-warning fw-semibold mb-2">Desenvolvedor</p>
+                        <span class="badge bg-dark border border-secondary border-opacity-50 text-secondary">Equipe SNCT</span>
+                    </div>
+                </div>
+
+
+                <div class="col-6 col-md-4 col-lg-2 flex-lg-grow-1 reveal">
+                    <div class="member-card">
+                        <div class="member-avatar" style="background: linear-gradient(135deg, #0891b2, #4f46e5);">IS</div>
+                        <h3 class="h5 fw-bold mb-1">Isaac</h3>
+                        <p class="small text-warning fw-semibold mb-2">Desenvolvedor</p>
+                        <span class="badge bg-dark border border-secondary border-opacity-50 text-secondary">Equipe SNCT</span>
+                    </div>
+                </div>
+
+                
+                <div class="col-6 col-md-4 col-lg-2 flex-lg-grow-1 reveal">
+                    <div class="member-card">
+                        <div class="member-avatar" style="background: linear-gradient(135deg, #9333ea, #ec4899);">TH</div>
+                        <h3 class="h5 fw-bold mb-1">Thalia</h3>
+                        <p class="small text-warning fw-semibold mb-2">Desenvolvedora</p>
+                        <span class="badge bg-dark border border-secondary border-opacity-50 text-secondary">Equipe SNCT</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         8. RODAPÉ & REFERÊNCIAS BIBLIOGRÁFICAS
+         ====================================================================== -->
+    <footer class="py-5" style="background: #02050d; border-top: 1px solid var(--border-glass);">
+        <div class="container">
+            <div class="row g-4 justify-content-between">
+                <div class="col-lg-5">
+                    <div class="navbar-brand-badge mb-3">
+                        <span class="brand-orbit-icon"><i class="bi bi-rocket-takeoff-fill"></i></span>
+                        <span>EXPOSIÇÃO CIENTÍFICA SNCT</span>
+                    </div>
+                    <p class="small text-secondary mb-3">
+                        Projeto educativo e institucional dedicado à divulgação científica, história da matemática aplicada e valorização da representatividade na ciência e tecnologia.
+                    </p>
+                    <p class="small text-muted mb-0">
+                        Desenvolvido por <strong>Abraão, Daniel, Gabriel, Isaac e Thalia</strong>.
+                    </p>
+                </div>
+
+                <div class="col-lg-6">
+                    <h4 class="h6 text-warning fw-bold text-uppercase mb-3">Fontes & Referências Históricas Oficiais</h4>
+                    <ul class="list-unstyled small text-secondary d-flex flex-column gap-2 mb-0">
+                        <li>
+                            <i class="bi bi-journal-bookmark-fill text-info me-2"></i>
+                            <a href="https://www.nasa.gov/centers-and-facilities/langley/katherine-johnson-biography/" target="_blank" rel="noopener noreferrer" class="text-secondary text-decoration-underline">
+                                NASA Langley Research Center — Katherine Johnson Biography
+                            </a>
+                        </li>
+                        <li>
+                            <i class="bi bi-journal-bookmark-fill text-info me-2"></i>
+                            <a href="https://pt.wikipedia.org/wiki/Katherine_Johnson" target="_blank" rel="noopener noreferrer" class="text-secondary text-decoration-underline">
+                                Wikipédia — Katherine Johnson
+                            </a>
+                        </li>
+                        <li>
+                            <i class="bi bi-journal-bookmark-fill text-info me-2"></i>
+                            <a href="https://www.ebiografia.com/katherine_johnson/" target="_blank" rel="noopener noreferrer" class="text-secondary text-decoration-underline">
+                                eBiografia — Biografia de Katherine Johnson
+                            </a>
+                        </li>
+                        <li>
+                            <i class="bi bi-journal-bookmark-fill text-info me-2"></i>
+                            <a href="https://www.nasa.gov/people-of-nasa/katherine-g-johnson/" target="_blank" rel="noopener noreferrer" class="text-secondary text-decoration-underline">
+                                NASA People — Katherine G. Johnson
+                            </a>
+                        </li>
+    <!-- Modal de Ampliação Fotográfica -->
+    <div class="modal fade" id="photoZoomModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content text-light" style="background: #060d20; border: 1px solid rgba(251, 191, 36, 0.45); border-radius: 20px;">
+                <div class="modal-header border-secondary border-opacity-25">
+                    <h5 class="modal-title font-display text-warning"><i class="bi bi-camera-fill me-2"></i>Registro Histórico NASA — SNCT</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body p-3 text-center">
+                    <img id="zoomModalImg" src="" alt="Ampliação de registro histórico" class="img-fluid rounded-3 mb-3" style="max-height: 70vh;">
+                    <p id="zoomModalCaption" class="small text-secondary mb-0"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="SCRIPT.JS"></script>
+</body>
+</html>

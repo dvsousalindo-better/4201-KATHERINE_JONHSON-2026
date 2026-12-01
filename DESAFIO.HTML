@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Acoplamento Lunar: A Missão de Katherine</title>
+
+  <!-- Fontes retrô-futuristas estilo NASA / Apollo Guidance Computer (DSKY) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Orbitron:wght@600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="DESAFIO.CSS" />
+</head>
+<body>
+
+  <div class="app-shell" id="appShell">
+    <!-- ==================== BARRA SUPERIOR HUD ==================== -->
+    <header class="hud-bar" role="banner">
+      <div class="hud-brand">
+        <div class="nasa-badge" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 36 36" fill="none">
+            <circle cx="18" cy="18" r="15" stroke="#60a5fa" stroke-width="1.4" stroke-dasharray="3 2"/>
+            <path d="M7 24 C14 14, 24 10, 31 9" stroke="#ff3b30" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M12 27 L18 8 L24 27" stroke="#f8fafc" stroke-width="2.1" stroke-linejoin="round"/>
+            <circle cx="25.5" cy="12" r="2.2" fill="#ffb000"/>
+          </svg>
+        </div>
+        <div class="hud-title-group">
+          <div class="hud-title-row">
+            <h1 class="hud-title">Acoplamento Lunar</h1>
+            <span class="mode-pill mode-facil" id="hudModePill">★ FÁCIL</span>
+          </div>
+          <span class="hud-level-tag" id="hudLevelTag">NÍVEL 1 • ETAPA 1/6 — ÓRBITA ESTÁVEL</span>
+        </div>
+      </div>
+
+      <div class="hud-gauges">
+        <!-- Barra 1: Oxigênio (cálculo) ou Escudo (retorno à Terra) -->
+        <div class="gauge-box">
+          <div class="gauge-header">
+            <span class="gauge-label" id="gauge1Label">OXIGÊNIO (O₂)</span>
+            <span class="gauge-value" id="o2ValueText">100%</span>
+          </div>
+          <div class="gauge-track">
+            <div class="gauge-fill o2" id="o2FillBar" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <!-- Barra 2: Combustível (cálculo) ou Turbo (retorno à Terra) -->
+        <div class="gauge-box">
+          <div class="gauge-header">
+            <span class="gauge-label" id="gauge2Label">COMBUSTÍVEL</span>
+            <span class="gauge-value" id="fuelValueText">100%</span>
+          </div>
+          <div class="gauge-track">
+            <div class="gauge-fill fuel" id="fuelFillBar" style="width: 100%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="stars-hud-box" title="Estrelas conquistadas na missão">
+          <span class="stars-hud-label">ESTRELAS</span>
+          <span class="stars-hud-value" id="hudStarsText">⭐ 0/12</span>
+        </div>
+        <div class="score-box">
+          <span class="score-label">PONTOS</span>
+          <span class="score-value" id="scoreValueText">0000</span>
+        </div>
+        <button type="button" class="btn-icon" id="modeSwitchBtn" aria-label="Alterar dificuldade" title="Pausar e alterar a dificuldade">
+          <span>⚙️</span>
+          <span>NÍVEL</span>
+        </button>
+        <button type="button" class="btn-icon" id="muteToggleBtn" aria-label="Alternar som" title="Ligar ou silenciar efeitos sonoros">
+          <span id="muteIcon">🔊</span>
+          <span id="muteLabel">SOM</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== GRADE PRINCIPAL ==================== -->
+    <main class="main-grid">
+      <!-- LADO ESQUERDO: CANVAS ESPACIAL -->
+      <section class="viewport-frame crt-overlay" aria-label="Radar orbital e voo espacial">
+        <div class="viewport-header">
+          <div>
+            <span class="viewport-status-dot" id="radarDot"></span>
+            <span id="radarHeaderLeft">RADAR LOR • APOLLO GUIDANCE</span>
+          </div>
+          <div id="radarHeaderRight">ALVO: MÓDULO COLUMBIA</div>
+        </div>
+
+        <div class="canvas-container" id="canvasContainer">
+          <canvas id="spaceCanvas"></canvas>
+          <div class="canvas-toast" id="canvasToast" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- LADO DIREITO: COMPUTADOR DE BORDO DSKY / MANCHE DE PILOTAGEM -->
+      <aside class="dsky-panel" aria-label="Painel de controle da nave">
+        <!-- Lâmpadas de status estilo AGC -->
+        <div class="agc-lamps">
+          <div class="lamp active-green" id="lampComp">COMP ACTY</div>
+          <div class="lamp" id="lampUplink">TELEMETRIA</div>
+          <div class="lamp" id="lampO2">O₂ ALERTA</div>
+          <div class="lamp" id="lampTrack">ACOPLADO</div>
+        </div>
+
+        <!-- ===== PAINEL A: CÁLCULOS DE ACOPLAMENTO (DSKY) ===== -->
+        <div class="panel-section" id="calcPanelSection">
+          <div class="mission-terminal crt-overlay">
+            <div class="terminal-header">
+              <span id="missionCodeLabel">PROG 11 • CÁLCULO ORBITAL</span>
+              <span id="missionStepLabel">ETAPA 1/6</span>
+            </div>
+
+            <div class="telemetry-grid" id="telemetryGrid"></div>
+
+            <div class="question-text" id="questionText">
+              Selecione a dificuldade para iniciar a missão orbital...
+            </div>
+
+            <!-- Apoio Visual Interativo de Bolinhas (Fácil - Nível 1) -->
+            <div class="visual-aid-box" id="visualAidBox" aria-label="Apoio visual de contagem">
+              <div class="visual-aid-header">
+                <span id="visualAidLabel">CONTE AS BOLINHAS (TOQUE PARA MARCAR)</span>
+                <span class="visual-aid-counter" id="visualAidCounter">MARCADAS: 0</span>
+              </div>
+              <div class="beads-stage" id="beadsStage"></div>
+            </div>
+
+            <div class="hint-wrapper">
+              <button type="button" class="btn-hint" id="hintToggleBtn">
+                💡 FÓRMULA DE KATHERINE
+              </button>
+              <div class="hint-box" id="hintBox"></div>
+            </div>
+          </div>
+
+          <div class="dsky-readout">
+            <div class="readout-meta">
+              <span class="readout-label">PARÂMETRO DE DISPARO</span>
+              <span class="readout-unit" id="inputUnitLabel">UNIDADE: KM</span>
+            </div>
+            <div class="readout-digits placeholder" id="inputDisplay" aria-live="polite">000</div>
+          </div>
+
+          <div class="dsky-keypad" id="dskyKeypad">
+            <button type="button" class="key-btn" data-key="7">7</button>
+            <button type="button" class="key-btn" data-key="8">8</button>
+            <button type="button" class="key-btn" data-key="9">9</button>
+            <button type="button" class="key-btn" data-key="4">4</button>
+            <button type="button" class="key-btn" data-key="5">5</button>
+            <button type="button" class="key-btn" data-key="6">6</button>
+            <button type="button" class="key-btn" data-key="1">1</button>
+            <button type="button" class="key-btn" data-key="2">2</button>
+            <button type="button" class="key-btn" data-key="3">3</button>
+            <button type="button" class="key-btn key-action" data-key="CLR">CLR</button>
+            <button type="button" class="key-btn" data-key="0">0</button>
+            <button type="button" class="key-btn key-action" data-key="DEL">⌫</button>
+          </div>
+
+          <button type="button" class="btn-ignite" id="igniteBtn">
+            <span>🚀</span>
+            <span>ACIONAR PROPULSORES</span>
+          </button>
+        </div>
+
+        <!-- ===== PAINEL B: PILOTAGEM MANUAL (NAVE ACOPLADA -> PLANETA TERRA) ===== -->
+        <div class="panel-section hidden" id="flightPanelSection">
+          <div class="mission-terminal earth-terminal crt-overlay">
+            <div class="terminal-header">
+              <span>PILOTAGEM MANUAL • RETORNO À TERRA</span>
+              <span id="flightSpeedTag">NAVE ACOPLADA</span>
+            </div>
+
+            <div class="telemetry-grid">
+              <div class="telemetry-item">
+                <span class="telemetry-key">DIST. DA TERRA</span>
+                <span class="telemetry-val" id="flightDistVal">384.000 km</span>
+              </div>
+              <div class="telemetry-item">
+                <span class="telemetry-key">ESCUDO NAVE</span>
+                <span class="telemetry-val" id="flightShieldVal">100%</span>
+              </div>
+              <div class="telemetry-item">
+                <span class="telemetry-key">ESTRELAS BÔNUS</span>
+                <span class="telemetry-val" id="flightBonusVal">0</span>
+              </div>
+            </div>
+
+            <div class="question-text">
+              <strong>SEM CÁLCULOS!</strong> Você está no comando da nave acoplada (<strong>Columbia + Eagle</strong>). Desvie dos asteroides, pegue estrelas douradas e leve os astronautas para casa, no <strong>Planeta Terra</strong>!
+            </div>
+          </div>
+
+          <div class="flight-progress-card">
+            <div class="flight-route-labels">
+              <span>🌕 LUA</span>
+              <span id="flightPercentText">0% DO TRAJETO</span>
+              <span>🌍 TERRA</span>
+            </div>
+            <div class="flight-route-track">
+              <div class="flight-route-fill" id="flightProgressBar"></div>
+            </div>
+          </div>
+
+          <div class="flight-pad-wrapper">
+            <div class="dpad-grid" id="flightDpad">
+              <div></div>
+              <button type="button" class="dpad-btn" data-dir="up" aria-label="Mover para cima">▲</button>
+              <div></div>
+              <button type="button" class="dpad-btn" data-dir="left" aria-label="Mover para esquerda">◀</button>
+              <div class="dpad-center" aria-hidden="true">🚀</div>
+              <button type="button" class="dpad-btn" data-dir="right" aria-label="Mover para direita">▶</button>
+              <div></div>
+              <button type="button" class="dpad-btn" data-dir="down" aria-label="Mover para baixo">▼</button>
+              <div></div>
+            </div>
+
+            <button type="button" class="btn-turbo" id="flightTurboBtn">
+              <span>🔥</span>
+              <span>TURBO DE RETORNO (ESPAÇO)</span>
+            </button>
+
+            <div class="flight-controls-tip">
+              PC: Setas ou W A S D + Espaço • Celular/Mouse: toque nos botões acima ou arraste o dedo direto na tela espacial!
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL DE INÍCIO ==================== -->
+  <div class="modal-backdrop open" id="startModal" role="dialog" aria-modal="true" aria-labelledby="startModalTitle">
+    <div class="modal-card">
+      <div class="modal-kicker">NASA • MISSÃO ORBITAL APOLLO</div>
+      <h2 class="modal-title" id="startModalTitle">
+        Acoplamento Lunar:<br /><span>A Missão de Katherine</span>
+      </h2>
+      <p class="modal-body">
+        O Módulo Lunar <strong>Eagle</strong> acabou de decolar da Lua. Use cálculos precisos inspirados na matemática da NASA <strong>Katherine Johnson</strong> para acoplar na nave-mãe <strong>Columbia</strong> — e depois <strong>assuma o controle manual da nave acoplada</strong> para levar os astronautas de volta ao <strong>Planeta Terra</strong>!
+      </p>
+
+      <div class="mode-selector-title">ESCOLHA A DIFICULDADE:</div>
+      <div class="mode-grid" id="startModeGrid">
+        <button type="button" class="mode-card selected" data-mode="facil">
+          <span class="mode-card-title">★ FÁCIL</span>
+          <span class="mode-card-sub">Cadete Lunar</span>
+          <span class="mode-card-desc">Bolinhas de contagem, contas simples, O₂ estável e retorno tranquilo.</span>
+        </button>
+        <button type="button" class="mode-card" data-mode="medio">
+          <span class="mode-card-title">◈ MÉDIO</span>
+          <span class="mode-card-sub">Piloto Orbital</span>
+          <span class="mode-card-desc">Ângulos, equações, regra de três, Pitágoras e voo com asteroides.</span>
+        </button>
+        <button type="button" class="mode-card" data-mode="dificil">
+          <span class="mode-card-title">▲ DIFÍCIL</span>
+          <span class="mode-card-sub">Comandante NASA</span>
+          <span class="mode-card-desc">Física orbital, vetores, parábolas, logs e retorno em campo denso.</span>
+        </button>
+      </div>
+
+      <div class="level-roadmap" id="startRoadmap"></div>
+
+      <div class="tribute-box">
+        Homenagem a <strong>Katherine Johnson</strong>, matemática da NASA cujos cálculos de trajetória viabilizaram o encontro lunar da Apollo 11 e o resgate da Apollo 13.
+        <cite>— Conquiste até 3 estrelas ⭐ em cada fase e leve a tripulação para casa!</cite>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="startMissionBtn">
+          🚀 INICIAR MISSÃO COMPLETA
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DE PAUSA / ALTERAR DIFICULDADE ==================== -->
+  <div class="modal-backdrop" id="modeModal" role="dialog" aria-modal="true" aria-labelledby="modeModalTitle">
+    <div class="modal-card">
+      <div class="modal-kicker">MISSÃO EM PAUSA • DIFICULDADE</div>
+      <h2 class="modal-title" id="modeModalTitle">Alterar Dificuldade</h2>
+      <p class="modal-body">
+        A missão está pausada. Escolha outra dificuldade para começar uma nova jornada ou retome de onde parou.
+      </p>
+
+      <div class="mode-grid" id="pauseModeGrid">
+        <button type="button" class="mode-card" data-mode="facil">
+          <span class="mode-card-title">★ FÁCIL</span>
+          <span class="mode-card-sub">Cadete Lunar</span>
+          <span class="mode-card-desc">Contas simples com apoio visual, O₂ estável e retorno tranquilo.</span>
+        </button>
+        <button type="button" class="mode-card" data-mode="medio">
+          <span class="mode-card-title">◈ MÉDIO</span>
+          <span class="mode-card-sub">Piloto Orbital</span>
+          <span class="mode-card-desc">Ângulos, equações, proporção, velocidade relativa e Pitágoras.</span>
+        </button>
+        <button type="button" class="mode-card" data-mode="dificil">
+          <span class="mode-card-title">▲ DIFÍCIL</span>
+          <span class="mode-card-sub">Comandante NASA</span>
+          <span class="mode-card-desc">MRUV, Torricelli, vetores, parábola, logs e física orbital.</span>
+        </button>
+      </div>
+
+      <div class="level-roadmap" id="pauseRoadmap"></div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="resumeMissionBtn">
+          RETOMAR MISSÃO
+        </button>
+        <button type="button" class="btn-primary amber" id="applyModeBtn">
+          REINICIAR NESTA DIFICULDADE
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DE PARABÉNS DA FASE + ESTRELAS ==================== -->
+  <div class="modal-backdrop" id="levelModal" role="dialog" aria-modal="true" aria-labelledby="levelModalTitle">
+    <div class="modal-card gold-theme" id="levelModalCard">
+      <div class="modal-kicker" id="levelModalKicker">FASE CONCLUÍDA COM SUCESSO!</div>
+      <h2 class="modal-title" id="levelModalTitle">Parabéns! Nível 1 Finalizado!</h2>
+
+      <!-- Sistema de 1 a 3 Estrelas -->
+      <div class="stars-showcase" id="levelStarsShowcase" aria-label="Pontuação em estrelas">
+        <span class="star-slot" data-star="1">★</span>
+        <span class="star-slot" data-star="2">★</span>
+        <span class="star-slot" data-star="3">★</span>
+      </div>
+      <div class="stars-rating-caption" id="levelStarsCaption">3 DE 3 ESTRELAS • PERFEITO!</div>
+
+      <p class="modal-body" id="levelModalDesc">
+        Excelente trabalho! Prepare-se para a próxima etapa da missão.
+      </p>
+
+      <div class="stats-summary">
+        <div class="stat-card">
+          <span class="stat-num gold" id="lvlModalStarsTotal">⭐ 3/12</span>
+          <span class="stat-lbl">Estrelas Totais</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num" id="lvlModalScore">0</span>
+          <span class="stat-lbl">Pontuação</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num" id="lvlModalErrors">0</span>
+          <span class="stat-lbl">Erros na Fase</span>
+        </div>
+      </div>
+
+      <div class="tribute-box" id="levelModalTip">
+        Tanques reabastecidos para a próxima manobra!
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="continueLevelBtn">
+          AVANÇAR PARA A PRÓXIMA FASE
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DE GAME OVER ==================== -->
+  <div class="modal-backdrop" id="gameOverModal" role="dialog" aria-modal="true" aria-labelledby="gameOverTitle">
+    <div class="modal-card alert-theme">
+      <div class="modal-kicker">ALERTA DE MISSÃO</div>
+      <h2 class="modal-title" id="gameOverTitle">Oxigênio Esgotado!</h2>
+      <p class="modal-body" id="gameOverReason">
+        O suporte de vida chegou ao limite antes que o acoplamento fosse concluído. Recalibre os cálculos e tente novamente!
+      </p>
+
+      <div class="stats-summary">
+        <div class="stat-card">
+          <span class="stat-num" id="goScoreVal">0</span>
+          <span class="stat-lbl">Pontuação</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num gold" id="goStarsVal">⭐ 0/12</span>
+          <span class="stat-lbl">Estrelas</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num" id="goAccuracyVal">0%</span>
+          <span class="stat-lbl">Precisão</span>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="goChangeModeBtn">
+          DIFICULDADE
+        </button>
+        <button type="button" class="btn-secondary" id="restartFullBtn">
+          REINICIAR TUDO
+        </button>
+        <button type="button" class="btn-primary amber" id="retryLevelBtn">
+          TENTAR ESTA FASE
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DE VITÓRIA FINAL (CHEGADA NA TERRA!) ==================== -->
+  <div class="modal-backdrop" id="victoryModal" role="dialog" aria-modal="true" aria-labelledby="victoryTitle">
+    <div class="modal-card earth-theme">
+      <div class="modal-kicker">🌍 POUSO CONFIRMADO NO PLANETA TERRA • TRIPULAÇÃO EM CASA!</div>
+      <h2 class="modal-title" id="victoryTitle">
+        Parabéns! Missão Cumprida!<br /><span>Astronautas de Volta à Terra!</span>
+      </h2>
+
+      <!-- Estrelas da Missão de Retorno -->
+      <div class="stars-showcase" id="victoryStarsShowcase" aria-label="Estrelas do Retorno à Terra">
+        <span class="star-slot" data-star="1">★</span>
+        <span class="star-slot" data-star="2">★</span>
+        <span class="star-slot" data-star="3">★</span>
+      </div>
+      <div class="stars-rating-caption" id="victoryStarsCaption">RETORNO À TERRA: 3 DE 3 ESTRELAS!</div>
+
+      <p class="modal-body" id="victorySummaryText">
+        Você acoplou as naves com perfeição e pilotou a nave acoplada pelos asteroides até pousar com segurança no Planeta Terra!
+      </p>
+
+      <div class="medal-banner">
+        <div class="medal-icon" id="victoryMedalIcon">🌍</div>
+        <div>
+          <div class="medal-info-title" id="victoryMedalTitle">HERÓI DO RETORNO À TERRA</div>
+          <div class="medal-info-sub" id="victoryMedalSub">Nave Acoplada em Segurança • Pouso Perfeito</div>
+        </div>
+      </div>
+
+      <div class="tribute-box earth-box">
+        <strong>Legado de Katherine Johnson:</strong> Seus cálculos exatos levaram os astronautas da Lua de volta para a Terra com segurança — e hoje você completou essa mesma jornada histórica!
+        <cite>— HONRA AO MÉRITO ORBITAL • NASA</cite>
+      </div>
+
+      <div class="stats-summary">
+        <div class="stat-card">
+          <span class="stat-num" id="vicScoreVal">0</span>
+          <span class="stat-lbl">Pontuação Final</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num gold" id="vicStarsVal">⭐ 12/12</span>
+          <span class="stat-lbl">Estrelas Totais</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num" id="vicShieldVal">100%</span>
+          <span class="stat-lbl">Escudo no Pouso</span>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="vicChangeModeBtn">
+          ALTERAR DIFICULDADE
+        </button>
+        <button type="button" class="btn-primary earth" id="replayReturnBtn">
+          🌍 PILOTAR DE NOVO
+        </button>
+        <button type="button" class="btn-primary" id="playAgainBtn">
+          🚀 JOGAR CAMPANHA
+        </button>
+      </div>
+    </div>
+  </div>
+    <script src="DESAFIO.JS"></script>
+</body>
+</html>

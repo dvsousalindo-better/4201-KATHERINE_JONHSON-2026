@@ -1,0 +1,604 @@
+        /* ==========================================================================
+           DESIGN & AEROESPACIAL 
+           ========================================================================== */
+        :root {
+            --bg-deep: #040814;
+            --bg-nebula: #081026;
+            --bg-card: rgba(13, 23, 52, 0.65);
+            --bg-card-hover: rgba(20, 34, 74, 0.85);
+            --purple-cosmic: #7c3aed;
+            --purple-glow: #8b5cf6;
+            --gold-stellar: #fbbf24;
+            --gold-deep: #d97706;
+            --orange-orbital: #f97316;
+            --cyan-telemetry: #38bdf8;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border-glass: rgba(255, 255, 255, 0.12);
+            --border-gold: rgba(251, 191, 36, 0.35);
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'Inter', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            line-height: 1.7;
+            position: relative;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1, h2, h3, h4, h5, h6, .font-display {
+            font-family: var(--font-display);
+            letter-spacing: -0.02em;
+        }
+
+        /* Canvas Estelar Fixo no Fundo */
+        #starfield-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        /* Nebulosas Decorativas de Fundo */
+        .cosmic-glow {
+            position: fixed;
+            width: 60vw;
+            height: 60vw;
+            border-radius: 50%;
+            filter: blur(130px);
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.22;
+        }
+        .glow-purple {
+            top: -15%;
+            right: -10%;
+            background: radial-gradient(circle, var(--purple-cosmic), transparent 70%);
+        }
+        .glow-orange {
+            bottom: -15%;
+            left: -10%;
+            background: radial-gradient(circle, var(--orange-orbital), transparent 70%);
+        }
+
+        /* ==========================================================================
+           NAVBAR 
+           ========================================================================== */
+        .navbar-snct {
+            background: rgba(4, 8, 20, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-glass);
+            padding: 0.85rem 0;
+            z-index: 1030;
+        }
+
+        .navbar-brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.65rem;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1.15rem;
+        }
+
+        .brand-orbit-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--purple-cosmic), var(--orange-orbital));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            box-shadow: 0 0 18px rgba(124, 58, 237, 0.5);
+        }
+
+        .nav-link {
+            color: var(--text-secondary) !important;
+            font-weight: 500;
+            font-size: 0.9rem;
+            padding: 0.45rem 0.85rem !important;
+            border-radius: 8px;
+            transition: all 0.25s ease;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--gold-stellar) !important;
+            background: rgba(251, 191, 36, 0.08);
+        }
+
+        /* ==========================================================================
+           BARRA DE CONTROLES DE EXIBIÇÃO (TAMANHO DOS EVENTOS)
+           ========================================================================== */
+        .controls-toolbar {
+            background: rgba(13, 23, 52, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            padding: 0.75rem 1.25rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .size-toggle-group {
+            display: inline-flex;
+            background: rgba(4, 8, 20, 0.85);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            border-radius: 12px;
+            padding: 3px;
+            gap: 4px;
+        }
+
+        .btn-size-mode {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-family: var(--font-display);
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.4rem 0.85rem;
+            border-radius: 9px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-size-mode:hover {
+            color: var(--text-primary);
+        }
+
+        .btn-size-mode.active {
+            background: linear-gradient(135deg, var(--gold-stellar), var(--orange-orbital));
+            color: #040814;
+            font-weight: 700;
+        }
+
+        /* ==========================================================================
+           BADGES, TIPOGRAFIA 
+           ========================================================================== */
+        .badge-snct {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.45rem 1rem;
+            border-radius: 999px;
+            background: linear-gradient(90deg, rgba(124, 58, 237, 0.25), rgba(249, 115, 22, 0.22));
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            color: var(--gold-stellar);
+            font-family: var(--font-display);
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .gradient-text-gold {
+            background: linear-gradient(135deg, #ffffff 15%, var(--gold-stellar) 55%, var(--orange-orbital) 95%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .glass-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glass);
+            border-radius: 22px;
+            padding: 1.75rem;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease, background 0.35s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .glass-card:hover {
+            border-color: var(--border-gold);
+            background: var(--bg-card-hover);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5), 0 0 28px rgba(251, 191, 36, 0.12);
+        }
+
+        /* Botão Individual "Ampliar Evento" no topo direito de cada card */
+        .btn-expand-event {
+            background: rgba(8, 16, 38, 0.85);
+            color: var(--gold-stellar);
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            border-radius: 10px;
+            padding: 0.35rem 0.75rem;
+            font-family: var(--font-display);
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.22s ease;
+            white-space: nowrap;
+        }
+
+        .btn-expand-event:hover {
+            background: linear-gradient(135deg, var(--gold-stellar), var(--orange-orbital));
+            color: #040814;
+            border-color: transparent;
+            transform: translateY(-1px);
+        }
+
+        /* Modo Global "Eventos Grandes" (1 Coluna Largura Total + Canvas 480px) */
+        .large-events-mode .canvas-box {
+            height: 480px;
+        }
+
+        .large-events-mode .event-title {
+            font-size: 1.5rem;
+        }
+
+        .large-events-mode .event-desc {
+            font-size: 0.98rem !important;
+        }
+
+        /* Fundo Escuro (Backdrop) quando um Evento está em Tela Cheia */
+        .fullscreen-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 5, 13, 0.86);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 1055;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .fullscreen-backdrop.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        .glass-card.event-fullscreen {
+            position: fixed;
+            inset: 16px;
+            z-index: 1060;
+            height: auto !important;
+            max-height: calc(100vh - 32px);
+            overflow-y: auto;
+            background: rgba(8, 16, 38, 0.97);
+            border: 1.5px solid var(--gold-stellar);
+            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.9), 0 0 45px rgba(124, 58, 237, 0.35);
+            transform: none !important;
+            padding: 1.5rem 1.75rem;
+        }
+
+        .glass-card.event-fullscreen .event-title {
+            font-size: 1.65rem;
+        }
+
+        .glass-card.event-fullscreen .event-desc {
+            font-size: 1rem !important;
+            max-width: 980px;
+        }
+
+        .glass-card.event-fullscreen .formula-box {
+            font-size: 0.92rem;
+            padding: 0.65rem 1rem;
+        }
+
+        .glass-card.event-fullscreen .canvas-box {
+            height: calc(100vh - 250px) !important;
+            min-height: 340px;
+        }
+
+        .glass-card.event-fullscreen .btn-expand-event {
+            background: linear-gradient(135deg, var(--orange-orbital), #ef4444);
+            color: #ffffff;
+            border-color: transparent;
+            padding: 0.45rem 0.95rem;
+            font-size: 0.82rem;
+        }
+
+        .formula-box {
+            font-family: 'Space Grotesk', monospace;
+            font-size: 0.8rem;
+            color: var(--cyan-telemetry);
+            background: rgba(4, 8, 20, 0.78);
+            border-left: 3px solid var(--gold-stellar);
+            border-radius: 8px;
+            padding: 0.55rem 0.85rem;
+            margin-bottom: 1rem;
+        }
+
+        /* ==========================================================================
+           CAIXA DO SIMULADOR 3D INTERATIVO & HUD DE TELEMETRIA
+           ========================================================================== */
+        .canvas-box {
+            background: radial-gradient(circle at center, #0c193d 0%, #030712 100%);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 16px;
+            height: 310px;
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.85);
+            margin-top: auto;
+            cursor: grab;
+            touch-action: none;
+            transition: height 0.3s ease;
+        }
+
+        .canvas-box:active {
+            cursor: grabbing;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .hud-top-left {
+            position: absolute;
+            top: 10px;
+            left: 12px;
+            font-family: var(--font-display);
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--cyan-telemetry);
+            background: rgba(4, 8, 20, 0.84);
+            border: 1px solid rgba(56, 189, 248, 0.32);
+            padding: 3px 9px;
+            border-radius: 8px;
+            letter-spacing: 0.05em;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .hud-controls {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            z-index: 3;
+        }
+
+        .hud-drag-hint {
+            font-family: var(--font-display);
+            font-size: 0.66rem;
+            color: var(--text-muted);
+            background: rgba(4, 8, 20, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            padding: 3px 8px;
+            border-radius: 8px;
+            pointer-events: none;
+        }
+
+        .btn-hud {
+            background: rgba(8, 16, 38, 0.88);
+            color: var(--gold-stellar);
+            border: 1px solid rgba(251, 191, 36, 0.38);
+            border-radius: 8px;
+            padding: 2px 8px;
+            font-family: var(--font-display);
+            font-size: 0.68rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-hud:hover {
+            background: var(--gold-stellar);
+            color: #040814;
+        }
+
+        .hud-telemetry-bar {
+            position: absolute;
+            bottom: 10px;
+            left: 12px;
+            right: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            font-family: 'Space Grotesk', monospace;
+            font-size: 0.72rem;
+            background: rgba(4, 8, 20, 0.88);
+            border: 1px solid rgba(251, 191, 36, 0.32);
+            border-radius: 10px;
+            padding: 5px 10px;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        @media (max-width: 576px) {
+            .canvas-box {
+                height: 290px;
+            }
+            .hud-drag-hint {
+                display: none;
+            }
+            .hud-telemetry-bar {
+                font-size: 0.66rem;
+            }
+        }
+
+
+/* ==========================================================================
+   RÉGUA DE TELEMETRIA / BARRA DE NAVEGAÇÃO LATERAL
+   ========================================================================== */
+.telemetry-rail {
+    position: fixed;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1040;
+    background: rgba(8, 16, 38, 0.85);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(251, 191, 36, 0.28);
+    border-radius: 24px;
+    padding: 12px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55), 0 0 20px rgba(124, 58, 237, 0.2);
+    user-select: none;
+}
+
+.telemetry-pct {
+    font-family: var(--font-display, 'Space Grotesk', sans-serif);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--gold-stellar, #fbbf24);
+    letter-spacing: 0.04em;
+    min-width: 36px;
+    text-align: center;
+}
+
+.telemetry-step-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-primary, #f8fafc);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 0.85rem;
+}
+
+.telemetry-step-btn:hover {
+    background: linear-gradient(135deg, var(--gold-stellar, #fbbf24), var(--orange-orbital, #f97316));
+    color: #040814;
+    border-color: transparent;
+    transform: scale(1.08);
+}
+
+.telemetry-track-wrapper {
+    position: relative;
+    width: 24px;
+    height: 190px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    touch-action: none;
+}
+
+.telemetry-track {
+    width: 4px;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 99px;
+    position: relative;
+    overflow: visible;
+}
+
+.telemetry-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 0%;
+    background: linear-gradient(180deg, var(--purple-glow, #8b5cf6), var(--orange-orbital, #f97316), var(--gold-stellar, #fbbf24));
+    border-radius: 99px;
+    transition: height 0.08s linear;
+}
+
+.telemetry-thumb {
+    position: absolute;
+    left: 50%;
+    top: 0%;
+    transform: translate(-50%, -50%);
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--gold-stellar, #fbbf24);
+    border: 3px solid #040814;
+    box-shadow: 0 0 12px var(--gold-stellar, #fbbf24);
+    cursor: grab;
+    z-index: 3;
+}
+
+.telemetry-thumb:active {
+    cursor: grabbing;
+}
+
+.telemetry-nodes {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.telemetry-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.35);
+    transition: all 0.25s ease;
+}
+
+.telemetry-dot.passed {
+    background: var(--gold-stellar, #fbbf24);
+    box-shadow: 0 0 6px var(--gold-stellar, #fbbf24);
+}
+
+.telemetry-section-tag {
+    position: absolute;
+    right: 48px;
+    background: rgba(8, 16, 38, 0.95);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    color: var(--gold-stellar, #fbbf24);
+    font-family: var(--font-display, 'Space Grotesk', sans-serif);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 8px;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateX(8px);
+    pointer-events: none;
+    transition: all 0.25s ease;
+}
+
+.telemetry-rail:hover .telemetry-section-tag,
+.telemetry-rail.dragging .telemetry-section-tag {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+@media (max-width: 991.98px) {
+    .telemetry-rail {
+        display: none; /* Oculta no mobile se preferir, ou ajuste como no index */
+    }
+}

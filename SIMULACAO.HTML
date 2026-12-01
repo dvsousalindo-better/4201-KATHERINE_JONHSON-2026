@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Katherine Johnson - Simulações 3d</title>
+    <meta name="description" content="Simulações 3D interativas em JavaScript puro dos cálculos de saída atmosférica, reentrada, transferência translunar e rendezvous desenvolvidos por Katherine Johnson na NASA.">
+    <!-- Google Fonts: Space -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap CSS & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="SIMULACAO.CSS">
+</head>
+
+<!-- Régua de Telemetria Lateral -->
+<aside class="telemetry-rail" id="telemetryRail" aria-label="Navegação da Página">
+    <span class="telemetry-section-tag" id="telemetrySectionName">01 · SIMULAÇÃO</span>
+
+    <button type="button" class="telemetry-step-btn" id="btnPrevSection" title="Subir seção">
+        <i class="bi bi-chevron-bar-up"></i>
+    </button>
+
+    <div class="telemetry-track-wrapper" id="telemetryTrackWrapper">
+        <div class="telemetry-track" id="telemetryTrack">
+            <div class="telemetry-fill" id="telemetryFill"></div>
+            <div class="telemetry-nodes" id="telemetryNodes"></div>
+            <div class="telemetry-thumb" id="telemetryThumb"></div>
+        </div>
+    </div>
+
+    <button type="button" class="telemetry-step-btn" id="btnNextSection" title="Descer seção">
+        <i class="bi bi-chevron-bar-down"></i>
+    </button>
+
+    <span class="telemetry-pct" id="telemetryPct">0%</span>
+</aside>
+
+    <!-- Fundo Estelar Animado  -->
+    <canvas id="starfield-canvas"></canvas>
+    <div class="cosmic-glow glow-purple"></div>
+    <div class="cosmic-glow glow-orange"></div>
+
+    <!-- Backdrop do Modo Teatro / Tela Cheia -->
+    <div class="fullscreen-backdrop" id="fullscreenBackdrop" aria-hidden="true"></div>
+
+    <!-- ======================================================================
+         NAVBAR INSTITUCIONAL SNCT
+         ====================================================================== -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-snct fixed-top">
+        <div class="container">
+            <a class="navbar-brand-badge" href="index.html">
+                <span class="brand-orbit-icon"><i class="bi bi-rocket-takeoff-fill"></i></span>
+                <span>SNCT <span class="text-warning">·</span> KATHERINE JOHNSON</span>
+            </a>
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Alternar navegação">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav gap-2 mt-2 mt-lg-0 align-items-lg-center">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">
+                            <i class="bi bi-arrow-left me-1"></i> Voltar ao Site Principal
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#simulacoes">Simulações 3D
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="JOGO.HTML">
+                            <i class="bi bi-controller"></i> MiniJogos
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="DESAFIO.HTML">
+                            <i class="bi bi-rocket-takeoff-fill"></i> Missão
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ======================================================================
+         CONTEÚDO PRINCIPAL — MECÂNICA DE ORBITAL 3D
+         ====================================================================== -->
+    <header id="simulacoes" class="py-5" style="margin-top: 78px;">
+        <div class="container">
+            <div class="row text-center mb-4">
+                <div class="col-lg-10 mx-auto">
+                    <div class="badge-snct mb-3">
+                        <i class="bi bi-cpu-fill"></i>
+                        <span>Matemática Aeroespacial & Mecânica Orbital 3D</span>
+                    </div>
+                    <h1 class="display-5 fw-bold mb-3">
+                        Os Cálculos que Levaram a Humanidade ao Espaço: <span class="gradient-text-gold">Katherine Johnson</span>
+                    </h1>
+                    <p class="text-secondary lead mb-3">
+                        Na corrida espacial, cada segundo e cada grau de inclinação definiam a vida dos astronautas. Os modelos 3D abaixo demonstram, na prática, a importância vital dos cálculos criados por Katherine Johnson: desde o rompimento das cinco camadas atmosféricas na saída da Terra e o ângulo exato de reentrada sem queimar na atmosfera, até o design de estágios dos foguetes, a ida e volta da Lua, o acoplamento em órbita, a navegação pelas estrelas e o alinhamento dos planetas.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Barra Discreta de Controle de Tamanho & Interação -->
+            <div class="controls-toolbar">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <p class="small text-warning mb-0">
+                        <i class="bi bi-mouse2-fill me-1"></i> <strong>Explore em 3D:</strong> Arraste em 360° dentro de cada simulação ou clique em <strong>"Ampliar Evento"</strong> para visualizar em tela cheia.
+                    </p>
+
+                    <div class="size-toggle-group ms-auto" role="group" aria-label="Alternar tamanho dos eventos">
+                        <button type="button" class="btn-size-mode active" id="btnSizeStandard" title="Exibir em grade de 2 colunas">
+                            <i class="bi bi-grid-fill"></i>
+                            <span>Grade Padrão</span>
+                        </button>
+                        <button type="button" class="btn-size-mode" id="btnSizeLarge" title="Deixar todos os eventos grandes em largura total">
+                            <i class="bi bi-aspect-ratio-fill"></i>
+                            <span>Eventos Grandes</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4" id="eventsGrid">
+
+                <!-- ================================================================
+                     PROJETO 3D - 01
+                     ================================================================ -->
+                <div
+                    class="col-lg-6 event-col"
+                    id="sim-01"
+                    data-default-col="col-lg-6"
+                    data-categories="mercury atmosfera"
+                    data-keywords="projeto mercury 1961 1962 alan shepard camadas atmosfericas troposfera estratosfera mesosfera linha de karman 100 km curva de gravidade gravity turn insercao orbital velocidade escape"
+                >
+                    <div class="glass-card event-card">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                            <div class="d-flex align-items-center flex-wrap gap-2">
+                                <span class="badge bg-warning text-dark fw-bold">01 · PROJETO MERCURY (1961–1962)</span>
+                                <span class="small text-info font-display">5 CAMADAS ATMOSFÉRICAS</span>
+                            </div>
+                            <button type="button" class="btn-expand-event" aria-label="Ampliar Evento 01">
+                                <i class="bi bi-arrows-fullscreen"></i>
+                                <span>Ampliar Evento</span>
+                            </button>
+                        </div>
+                        <h2 class="h4 fw-bold mb-2 event-title">Saída pelas 5 Camadas da Atmosfera &amp; Curva de Gravidade</h2>
+                        <p class="text-secondary small mb-3 event-desc">
+                            Katherine calculou a inclinação progressiva (<em>Gravity Turn</em>) para o foguete atravessar todas as camadas da atmosfera terrestre — <strong>Troposfera, Estratosfera, Mesosfera, Termosfera e Exosfera</strong> — atingindo a velocidade orbital de <strong>7,82 km/s</strong> sem desintegrar pela pressão aerodinâmica.
+                        </p>
+                        <div class="formula-box">
+                            <strong>Equação de Inserção:</strong> v_orb = √(G·M_terra / (R_terra + h)) | Travessia: Tropo → Estrato → Meso → Termo → Exosfera
+                        </div>
+                        <div class="canvas-box" id="box1">
+                            <span class="hud-top-left">MERCURY-ATLAS · 5 CAMADAS ATMOSFÉRICAS</span>
+                            <div class="hud-controls">
+                                <span class="hud-drag-hint"><i class="bi bi-arrows-move"></i> ARRASTE 3D</span>
+                                <button type="button" class="btn-hud" id="resetCam1" title="Centralizar câmera 3D"><i class="bi bi-compass"></i></button>
+                                <button type="button" class="btn-hud" id="replaySim1" title="Reiniciar lançamento"><i class="bi bi-arrow-clockwise"></i></button>
+                            </div>
+                            <canvas id="canv1"></canvas>
+                            <div class="hud-telemetry-bar">
+                                <span id="tele1-phase" class="text-warning fw-bold">CAMADA: TROPOSFERA (0–12 km)</span>
+                                <span id="tele1-data" class="text-info">ALT: 0 km | VEL: 0.00 km/s</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================================================================
+                     PROJETO 3D - 02
+                     ================================================================ -->
+                <div
+                    class="col-lg-6 event-col"
+                    id="sim-02"
+                    data-default-col="col-lg-6"
+                    data-categories="mercury atmosfera"
+                    data-keywords="friendship 7 john glenn 1962 validacao ibm 7090 retrofogo de-orbit reentrada atmosferica plasma escudo termico oceano atlantico amaragem"
+                >
+                    <div class="glass-card event-card">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                            <div class="d-flex align-items-center flex-wrap gap-2">
+                                <span class="badge bg-danger bg-opacity-25 text-warning border border-warning border-opacity-50">02 · FRIENDSHIP 7 — JOHN GLENN (1962)</span>
+                                <span class="small text-info font-display">VALIDAÇÃO IBM 7090</span>
+                            </div>
+                            <button type="button" class="btn-expand-event" aria-label="Ampliar Evento 02">
+                                <i class="bi bi-arrows-fullscreen"></i>
+                                <span>Ampliar Evento</span>
+                            </button>
+                        </div>
+                        <h2 class="h4 fw-bold mb-2 event-title">Cálculo de Saída de Órbita (Retrofogo) &amp; Reentrada</h2>
+                        <p class="text-secondary small mb-3 event-desc">
+                            Para John Glenn sair da órbita terrestre e voltar vivo, Katherine calculou o segundo exato do disparo dos <strong>retrofoguetes</strong>. Se o ângulo de entrada na atmosfera errasse por 1°, a cápsula queimaria pelo atrito ou ricochetearia para o espaço profundo, longe da frota de resgate no Atlântico.
+                        </p>
+                        <div class="formula-box">
+                            <strong>Corredor de Reentrada:</strong> Δv_retro = -135 m/s | Ângulo Crítico γ = -5,3° a -7,5°
+                        </div>
+                        <div class="canvas-box" id="box2">
+                            <span class="hud-top-left">FRIENDSHIP 7 · CORREDOR DE REENTRADA</span>
+                            <div class="hud-controls">
+                                <span class="hud-drag-hint"><i class="bi bi-arrows-move"></i> ARRASTE 3D</span>
+                                <button type="button" class="btn-hud" id="resetCam2" title="Centralizar câmera 3D"><i class="bi bi-compass"></i></button>
+                                <button type="button" class="btn-hud" id="replaySim2" title="Reiniciar reentrada"><i class="bi bi-arrow-clockwise"></i></button>
+                            </div>
+                            <canvas id="canv2"></canvas>
+                            <div class="hud-telemetry-bar">
+                                <span id="tele2-phase" class="text-info fw-bold">STATUS: ÓRBITA ESTÁVEL</span>
+                                <span id="tele2-data" class="text-warning">ESCUDO TÉRMICO: 110°C</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================================================================
+                     PROJETO 3D - 03
+                     ================================================================ -->
+                <div
+                    class="col-lg-6 event-col"
+                    id="sim-03"
+                    data-default-col="col-lg-6"
+                    data-categories="apollo11"
+                    data-keywords="apollo 11 1969 transferencia translunar tli geometria analitica 3d kepler hohmann interceptacao futura lua lead angle saturno v"
+                >
+                    <div class="glass-card event-card">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                            <div class="d-flex align-items-center flex-wrap gap-2">
+                                <span class="badge bg-warning text-dark fw-bold">03 · APOLLO 11 — IDA E VOLTA DA LUA (1969)</span>
+                                <span class="small text-info font-display">TRAJETÓRIA DE RETORNO LIVRE</span>
+                            </div>
+                            <button type="button" class="btn-expand-event" aria-label="Ampliar Evento 03">
+                                <i class="bi bi-arrows-fullscreen"></i>
+                                <span>Ampliar Evento</span>
+                            </button>
+                        </div>
+                        <h2 class="h4 fw-bold mb-2 event-title">Ida (Injeção Translunar) &amp; Volta à Terra (Retorno Livre)</h2>
+                        <p class="text-secondary small mb-3 event-desc">
+                            Katherine calculou toda a geometria de <strong>ida e volta</strong> entre a Terra e a Lua: a nave parte na janela exata para interceptar a Lua em movimento (<strong>ida dourada</strong>), utiliza a gravidade lunar para contornar o lado oculto e retorna em trajetória segura de volta à Terra (<strong>volta ciano</strong>).
+                        </p>
+                        <div class="formula-box">
+                            <strong>Ida &amp; Volta (Figure-8):</strong> Δθ_lua = ω_lua · t_ida (≈ 39,5°) | Retorno Gravitacional Transterráqueo
+                        </div>
+                        <div class="canvas-box" id="box3">
+                            <span class="hud-top-left">APOLLO 11 · IDA &amp; VOLTA TERRA-LUA</span>
+                            <div class="hud-controls">
+                                <span class="hud-drag-hint"><i class="bi bi-arrows-move"></i> ARRASTE 3D</span>
+                                <button type="button" class="btn-hud" id="resetCam3" title="Centralizar câmera 3D"><i class="bi bi-compass"></i></button>
+                                <button type="button" class="btn-hud" id="replaySim3" title="Reiniciar ida e volta"><i class="bi bi-arrow-clockwise"></i></button>
+                            </div>
+                            <canvas id="canv3"></canvas>
+                            <div class="hud-telemetry-bar">
+                                <span id="tele3-phase" class="text-info fw-bold">FASE: ÓRBITA DE ESTACIONAMENTO</span>
+                                <span id="tele3-data" class="text-warning">DIST. TERRA: 185 km</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================================================================
+                     PROJETO 3D - 04
+                     ================================================================ -->
+                <div
+                    class="col-lg-6 event-col"
+                    id="sim-04"
+                    data-default-col="col-lg-6"
+                    data-categories="apollo11"
+                    data-keywords="apollo 11 1969 lunar orbit rendezvous acoplamento modulo lunar eagle modulo comando columbia neil armstrong buzz aldrin michael collins plano orbital"
+                >
+                    <div class="glass-card event-card">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                            <div class="d-flex align-items-center flex-wrap gap-2">
+                                <span class="badge bg-info text-dark fw-bold">04 · LUNAR ORBIT RENDEZVOUS (1969)</span>
+                                <span class="small text-warning font-display">ACOPLAMENTO DE PRECISÃO</span>
+                            </div>
+                            <button type="button" class="btn-expand-event" aria-label="Ampliar Evento 04">
+                                <i class="bi bi-arrows-fullscreen"></i>
+                                <span>Ampliar Evento</span>
+                            </button>
+                        </div>
+                        <h2 class="h4 fw-bold mb-2 event-title">Decolagem da Lua &amp; Encontro Orbital (Eagle + Columbia)</h2>
+                        <p class="text-secondary small mb-3 event-desc">
+                            Uma das maiores contribuições técnicas de Katherine Johnson foram as equações de <strong>Rendezvous Orbital</strong>: após deixar a superfície lunar, o Módulo <em>Eagle</em> precisa corrigir seu plano orbital 3D e sincronizar velocidade com o Módulo <em>Columbia</em> para o acoplamento de retorno à Terra.
+                        </p>
+                        <div class="formula-box">
+                            <strong>Sincronia de Encontro:</strong> Δv_plano = 2·v·sen(Δi / 2) | Δr → 0,0 m
+                        </div>
+                        <div class="canvas-box" id="box4">
+                            <span class="hud-top-left">ÓRBITA LUNAR · EAGLE &amp; COLUMBIA</span>
+                            <div class="hud-controls">
+                                <span class="hud-drag-hint"><i class="bi bi-arrows-move"></i> ARRASTE 3D</span>
+                                <button type="button" class="btn-hud" id="resetCam4" title="Centralizar câmera 3D"><i class="bi bi-compass"></i></button>
+                                <button type="button" class="btn-hud" id="replaySim4" title="Reiniciar acoplamento"><i class="bi bi-arrow-clockwise"></i></button>
+                            </div>
+                            <canvas id="canv4"></canvas>
+                            <div class="hud-telemetry-bar">
+                                <span id="tele4-phase" class="text-warning fw-bold">EAGLE: SUPERFÍCIE LUNAR</span>
+                                <span id="tele4-data" class="text-info">SEPARAÇÃO: 110 km</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================================================================
+                     PROJETO 3D - 05
+                     ================================================================ -->
+                <div
+                    class="col-lg-6 event-col"
+                    id="sim-05"
+                    data-default-col="col-lg-6"
+                    data-categories="apollo13"
+                    data-keywords="apollo 13 1970 nasa langley research center hampton virginia triangulacao estelar estrela canopus sextante trigonometria esferica telemetria radar resgate"
+                >
+                    <div class="glass-card event-card">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                            <div class="d-flex align-items-center flex-wrap gap-2">
+                                <span class="badge bg-warning text-dark fw-bold">05 · CONTINGÊNCIA APOLLO 13 (1970)</span>
+                                <span class="small text-info font-display">NAVEGAÇÃO PELAS ESTRELAS</span>
+                            </div>
+                            <button type="button" class="btn-expand-event" aria-label="Ampliar Evento 05">
+                                <i class="bi bi-arrows-fullscreen"></i>
+                                <span>Ampliar Evento</span>
+                            </button>
+                        </div>
+                        <h2 class="h4 fw-bold mb-2 event-title">Guiagem pelas Estrelas &amp; Rede de Telemetria Langley</h2>
+                        <p class="text-secondary small mb-3 event-desc">
+                            Quando uma explosão desligou os computadores da <strong>Apollo 13</strong>, os astronautas usaram as <strong>tabelas de navegação estelar</strong> criadas por Katherine Johnson. Medindo o ângulo entre o horizonte da Terra e a estrela <em>Canopus</em> com um sextante, guiaram a nave de volta sob rastreamento da base de <strong>Langley</strong>.
+                        </p>
+                        <div class="formula-box">
+                            <strong>Trigonometria Esférica:</strong> cos(ψ) = sen(δ₁)sen(δ₂) + cos(δ₁)cos(δ₂)cos(Δα)
+                        </div>
+                        <div class="canvas-box" id="box5">
+                            <span class="hud-top-left">LANGLEY TRACKING · GUIAGEM ESTELAR</span>
+                            <div class="hud-controls">
+                                <span class="hud-drag-hint"><i class="bi bi-arrows-move"></i> ARRASTE 3D</span>
+                                <button type="button" class="btn-hud" id="resetCam5" title="Centralizar câmera 3D"><i class="bi bi-compass"></i></button>
+                            </div>
+                            <canvas id="canv5"></canvas>
+                            <div class="hud-telemetry-bar">
+                                <span id="tele5-phase" class="text-info fw-bold">ESTRELA GUIA: CANOPUS</span>
+                                <span id="tele5-data" class="text-warning">SEXTANTE: 34.8° | LANGLEY: ATIVO</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================================================================
+                     PROJETO 3D - 06
+                     ================================================================ -->
+                <div
+                    class="col-lg-6 event-col"
+                    id="sim-06"
+                    data-default-col="col-lg-6"
+                    data-categories="foguete apollo11"
+                    data-keywords="foguete saturno v design 3d estagios s-ic s-ii s-ivb propulsao tsiolkovsky centro de massa empuxo"
+                >
+                    <div class="glass-card event-card">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                            <div class="d-flex align-items-center flex-wrap gap-2">
+                                <span class="badge bg-warning text-dark fw-bold">06 · ENGENHARIA DE PROPULSÃO</span>
+                                <span class="small text-info font-display">MALHA 3D MULTIESTÁGIO</span>
+                            </div>
+                            <button type="button" class="btn-expand-event" aria-label="Ampliar Evento 06">
+                                <i class="bi bi-arrows-fullscreen"></i>
+                                <span>Ampliar Evento</span>
+                            </button>
+                        </div>
+                        <h2 class="h4 fw-bold mb-2 event-title">Design do Foguete Saturno V &amp; Separação de Estágios</h2>
+                        <p class="text-secondary small mb-3 event-desc">
+                            Para calcular cada trajetória, Katherine integrava a variação contínua de massa e empuxo do foguete. Explore o modelo poligonal 3D do <strong>Saturno V</strong> (estágios S-IC, S-II, S-IVB, cápsula Apollo e torre de escape) e alterne para a <strong>vista explodida</strong> dos estágios.
+                        </p>
+                        <div class="formula-box">
+                            <strong>Equação de Tsiolkovsky:</strong> Δv = v_e · ln(m₀ / m_f) | 3 Estágios + Módulo Lunar
+                        </div>
+                        <div class="canvas-box" id="box6">
+                            <span class="hud-top-left">SATURNO V · ESTRUTURA 3D</span>
+                            <div class="hud-controls">
+                                <span class="hud-drag-hint"><i class="bi bi-arrows-move"></i> ARRASTE 3D</span>
+                                <button type="button" class="btn-hud" id="toggleStage6" title="Alternar vista explodida dos estágios">Explodir Estágios</button>
+                                <button type="button" class="btn-hud" id="resetCam6" title="Centralizar câmera 3D"><i class="bi bi-compass"></i></button>
+                            </div>
+                            <canvas id="canv6"></canvas>
+                            <div class="hud-telemetry-bar">
+                                <span id="tele6-phase" class="text-warning fw-bold">MODO: FOGUETE INTEGRADO (110,6 m)</span>
+                                <span id="tele6-data" class="text-info">EMPUXO: 34,5 MN | 5× MOTORES F-1</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================================================================
+                     PROJETO 3D - 07
+                     ================================================================ -->
+                <div
+                    class="col-lg-6 event-col"
+                    id="sim-07"
+                    data-default-col="col-lg-6"
+                    data-categories="planetas"
+                    data-keywords="alinhamento dos planetas sistema solar marte venus mercurio terra janela de lancamento transferencia hohmann kepler"
+                >
+                    <div class="glass-card event-card">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                            <div class="d-flex align-items-center flex-wrap gap-2">
+                                <span class="badge bg-info text-dark fw-bold">07 · MECÂNICA CELESTE &amp; MARTE</span>
+                                <span class="small text-warning font-display">ALINHAMENTO PLANETÁRIO</span>
+                            </div>
+                            <button type="button" class="btn-expand-event" aria-label="Ampliar Evento 07">
+                                <i class="bi bi-arrows-fullscreen"></i>
+                                <span>Ampliar Evento</span>
+                            </button>
+                        </div>
+                        <h2 class="h4 fw-bold mb-2 event-title">Cálculo de Alinhamento dos Planetas &amp; Janela de Saída</h2>
+                        <p class="text-secondary small mb-3 event-desc">
+                            Além da Lua, Katherine Johnson calculou rotas interplanetárias para <strong>Marte</strong>. Uma nave só consegue sair da Terra rumo a outro planeta quando o <strong>ângulo de alinhamento planetário (≈ 44,3°)</strong> abre a janela de transferência de Hohmann com menor gasto de combustível.
+                        </p>
+                        <div class="formula-box">
+                            <strong>Janela Planetária:</strong> φ_ideal = π · [1 - ((r₁ + r₂) / (2·r₂))^(3/2)] ≈ 44,3°
+                        </div>
+                        <div class="canvas-box" id="box7">
+                            <span class="hud-top-left">SISTEMA SOLAR · ALINHAMENTO TERRA-MARTE</span>
+                            <div class="hud-controls">
+                                <span class="hud-drag-hint"><i class="bi bi-arrows-move"></i> ARRASTE 3D</span>
+                                <button type="button" class="btn-hud" id="resetCam7" title="Centralizar câmera 3D"><i class="bi bi-compass"></i></button>
+                                <button type="button" class="btn-hud" id="replaySim7" title="Sincronizar alinhamento"><i class="bi bi-arrow-clockwise"></i></button>
+                            </div>
+                            <canvas id="canv7"></canvas>
+                            <div class="hud-telemetry-bar">
+                                <span id="tele7-phase" class="text-warning fw-bold">AGUARDANDO ALINHAMENTO...</span>
+                                <span id="tele7-data" class="text-info">ÂNGULO TERRA-MARTE: 0.0°</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================================================================
+                     PROJETO 3D - 08
+                     ================================================================ -->
+                <div
+                    class="col-lg-6 event-col"
+                    id="sim-08"
+                    data-default-col="col-lg-6"
+                    data-categories="shuttle"
+                    data-keywords="onibus espacial space shuttle satelite landsat erts orbita heliossincrona mapeamento terrestre legado nasa"
+                >
+                    <div class="glass-card event-card">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                            <div class="d-flex align-items-center flex-wrap gap-2">
+                                <span class="badge bg-warning text-dark fw-bold">08 · ÔNIBUS ESPACIAL &amp; LANDSAT (1972–1986)</span>
+                                <span class="small text-info font-display">ÓRBITA POLAR &amp; RETORNO</span>
+                            </div>
+                            <button type="button" class="btn-expand-event" aria-label="Ampliar Evento 08">
+                                <i class="bi bi-arrows-fullscreen"></i>
+                                <span>Ampliar Evento</span>
+                            </button>
+                        </div>
+                        <h2 class="h4 fw-bold mb-2 event-title">Órbita Heliossíncrona &amp; Trajetórias do Space Shuttle</h2>
+                        <p class="text-secondary small mb-3 event-desc">
+                            Na etapa final de sua carreira na NASA, Katherine desenvolveu cálculos orbitais para os <strong>Satélites de Recursos Terrestres (ERTS/Landsat)</strong> e para o programa <strong>Space Shuttle</strong>, ajustando a inclinação orbital para mapear todo o globo terrestre com iluminação solar constante.
+                        </p>
+                        <div class="formula-box">
+                            <strong>Precessão Nodal (Órbita Solar):</strong> dΩ/dt = -3/2 · J₂ · (R_e/p)² · n · cos(i) = 0,9856°/dia
+                        </div>
+                        <div class="canvas-box" id="box8">
+                            <span class="hud-top-left">SPACE SHUTTLE &amp; LANDSAT · VARREDURA 3D</span>
+                            <div class="hud-controls">
+                                <span class="hud-drag-hint"><i class="bi bi-arrows-move"></i> ARRASTE 3D</span>
+                                <button type="button" class="btn-hud" id="resetCam8" title="Centralizar câmera 3D"><i class="bi bi-compass"></i></button>
+                            </div>
+                            <canvas id="canv8"></canvas>
+                            <div class="hud-telemetry-bar">
+                                <span id="tele8-phase" class="text-info fw-bold">ÓRBITA: INCLINAÇÃO 98,2° (POLAR)</span>
+                                <span id="tele8-data" class="text-warning">VARREDURA: ATIVA | ALT: 705 km</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- ======================================================================
+         RODAPÉ 
+         ====================================================================== -->
+<!-- ======================================================================
+         8. RODAPÉ & REFERÊNCIAS BIBLIOGRÁFICAS
+         ====================================================================== -->
+    <footer class="py-5" style="background: #02050d; border-top: 1px solid var(--border-glass);">
+        <div class="container">
+            <div class="row g-4 justify-content-between">
+                <div class="col-lg-5">
+                    <div class="navbar-brand-badge mb-3">
+                        <span class="brand-orbit-icon"><i class="bi bi-rocket-takeoff-fill"></i></span>
+                        <span>EXPOSIÇÃO CIENTÍFICA SNCT</span>
+                    </div>
+                    <p class="small text-secondary mb-3">
+                        Projeto educativo e institucional dedicado à divulgação científica, história da matemática aplicada e valorização da representatividade na ciência e tecnologia.
+                    </p>
+                    <p class="small text-muted mb-0">
+                        Desenvolvido por <strong>Abraão, Daniel, Gabriel, Isaac e Thalia</strong>.
+                    </p>
+                </div>
+
+                <div class="col-lg-6">
+                    <h4 class="h6 text-warning fw-bold text-uppercase mb-3">Fontes & Referências Históricas Oficiais</h4>
+                    <ul class="list-unstyled small text-secondary d-flex flex-column gap-2 mb-0">
+                        <li>
+                            <i class="bi bi-journal-bookmark-fill text-info me-2"></i>
+                            <a href="https://www.nasa.gov/centers-and-facilities/langley/katherine-johnson-biography/" target="_blank" rel="noopener noreferrer" class="text-secondary text-decoration-underline">
+                                NASA Langley Research Center — Katherine Johnson Biography
+                            </a>
+                        </li>
+                        <li>
+                            <i class="bi bi-journal-bookmark-fill text-info me-2"></i>
+                            <a href="https://pt.wikipedia.org/wiki/Katherine_Johnson" target="_blank" rel="noopener noreferrer" class="text-secondary text-decoration-underline">
+                                Wikipédia — Katherine Johnson
+                            </a>
+                        </li>
+                        <li>
+                            <i class="bi bi-journal-bookmark-fill text-info me-2"></i>
+                            <a href="https://www.ebiografia.com/katherine_johnson/" target="_blank" rel="noopener noreferrer" class="text-secondary text-decoration-underline">
+                                eBiografia — Biografia de Katherine Johnson
+                            </a>
+                        </li>
+                        <li>
+                            <i class="bi bi-journal-bookmark-fill text-info me-2"></i>
+                            <a href="https://www.nasa.gov/people-of-nasa/katherine-g-johnson/" target="_blank" rel="noopener noreferrer" class="text-secondary text-decoration-underline">
+                                NASA People — Katherine G. Johnson
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="SIMULACAO.JS"></script>
+</body>
+</html>

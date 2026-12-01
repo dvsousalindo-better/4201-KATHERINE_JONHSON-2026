@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Missão Katherine Johnson: Operação Lua</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="JOGO.CSS" />
+</head>
+<body>
+  <!-- Subtle Animated Space Starfield -->
+  <canvas id="bg-stars"></canvas>
+
+  <div id="app">
+    <!-- TOP NAVIGATION BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <a href="INDEX.HTML" class="btn btn-ghost btn-sm btn-link-back">← Voltar ao Site</a>
+        <button id="btn-back-hub" class="btn btn-ghost btn-sm hidden" type="button">
+          ← Central
+        </button>
+        <div class="brand-mini">
+          <span>🚀</span>
+          <span>Operação <span class="highlight">Lua</span></span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="diff-selector" role="group" aria-label="Dificuldade">
+          <button class="diff-btn" data-diff="easy" type="button">Fácil</button>
+          <button class="diff-btn active" data-diff="medium" type="button">Médio</button>
+          <button class="diff-btn" data-diff="hard" type="button">Difícil</button>
+        </div>
+        <button id="btn-sound" class="btn btn-ghost btn-icon" type="button" title="Ativar/Silenciar Som" aria-label="Ativar ou silenciar som">
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <!-- =====================================================
+         HUB / CENTRAL DE MISSÕES
+         ===================================================== -->
+    <main id="screen-hub">
+      <section class="hero-card">
+        <div>
+          <div class="badge-nasa">✦ Programa Espacial NASA • 11 Jogos Educativos</div>
+          <h1 class="hero-title">Missão Katherine Johnson: 11 Jogos Espaciais</h1>
+          <p class="hero-desc">
+            Assuma o papel de engenheiro(a) espacial ao lado da brilhante matemática Katherine Johnson.
+            Conclua todos os 11 desafios de lógica, cálculo, memória, palavras, história e pilotagem rumo à Lua!
+          </p>
+          <div class="hero-actions">
+            <button id="btn-start-campaign" class="btn btn-gold" type="button">
+              🚀 Iniciar Modo Campanha
+            </button>
+            <button id="btn-reset-save" class="btn btn-ghost btn-sm" type="button">
+              ↺ Zerar Progresso
+            </button>
+          </div>
+        </div>
+
+        <div class="stats-panel">
+          <div class="stat-box">
+            <div class="stat-label">Pontuação Total</div>
+            <div class="stat-value" id="hub-total-score">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Recorde</div>
+            <div class="stat-value blue" id="hub-high-score">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Estrelas</div>
+            <div class="stat-value" id="hub-total-stars">0 / 33</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Missões</div>
+            <div class="stat-value blue" id="hub-missions-done">0 / 11</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-heading">
+        <span>📡 Seleção de Missão — 11 Jogos (Dificuldade: <strong id="hub-diff-label" style="color:var(--accent-blue)">Médio</strong>)</span>
+      </div>
+
+      <section class="mission-grid" id="mission-grid">
+        <!-- Populated dynamically by JS -->
+      </section>
+    </main>
+
+    <!-- =====================================================
+         PHASE 1: CONFERE O IBM!
+         ===================================================== -->
+    <section id="screen-phase-1" class="phase-container hidden">
+      <div class="phase-header">
+        <div class="phase-title-group">
+          <h2>🖥️ Fase 1 — Confere o IBM!</h2>
+          <p>Verifique rapidamente se o cálculo do computador IBM está certo ou errado.</p>
+        </div>
+        <div class="hud-strip">
+          <div class="hud-pill"><span class="lbl">META</span> <span id="p1-progress">0/8</span></div>
+          <div class="hud-pill"><span class="lbl">COMBO</span> <span id="p1-combo" style="color:var(--accent-gold)">0x</span></div>
+          <div class="hud-pill"><span class="lbl">VIDAS</span> <span id="p1-lives">❤️❤️❤️</span></div>
+          <div class="hud-pill"><span class="lbl">PONTOS</span> <span id="p1-score" style="color:var(--accent-blue)">0</span></div>
+        </div>
+      </div>
+
+      <div class="ibm-terminal" id="p1-terminal">
+        <div class="ibm-tag">IBM 7090 MAINFRAME • VERIFICAÇÃO DE ÓRBITA</div>
+        <div class="ibm-equation" id="p1-equation">Preparando...</div>
+        <div class="ibm-timer-track">
+          <div class="ibm-timer-fill" id="p1-timer-bar"></div>
+        </div>
+        <div class="ibm-feedback" id="p1-feedback">Analise o resultado acima!</div>
+      </div>
+
+      <div class="ibm-controls">
+        <button id="p1-btn-true" class="btn btn-success ibm-btn" type="button">
+          <span>✓ CÁLCULO CERTO</span>
+          <small>Tecla ← ou C</small>
+        </button>
+        <button id="p1-btn-false" class="btn btn-danger ibm-btn" type="button">
+          <span>✕ ERRO DO IBM</span>
+          <small>Tecla → ou E</small>
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         PHASE 2: TRAJETÓRIA ORBITAL
+         ===================================================== -->
+    <section id="screen-phase-2" class="phase-container hidden">
+      <div class="phase-header">
+        <div class="phase-title-group">
+          <h2>🛰️ Fase 2 — Trajetória Orbital</h2>
+          <p>Conecte a Terra (🌍) à Lua (🌕) clicando nos quadrados para girar ou colocar rotas.</p>
+        </div>
+        <div class="hud-strip">
+          <div class="hud-pill"><span class="lbl">MOVIMENTOS</span> <span id="p2-moves">0</span></div>
+          <div class="hud-pill" id="p2-limit-pill"><span class="lbl">LIMITE</span> <span id="p2-limit">∞</span></div>
+          <div class="hud-pill"><span class="lbl">ROTA</span> <span id="p2-status" style="color:var(--accent-gold)">Em obra</span></div>
+        </div>
+      </div>
+
+      <div class="orbital-layout">
+        <div class="orbital-board-wrap" id="p2-board-wrap">
+          <div class="orbital-grid" id="p2-grid"></div>
+          <div id="p2-rocket" class="orbital-rocket hidden">🚀</div>
+        </div>
+
+        <p class="orbital-tip" id="p2-tip">
+          Clique em um quadrado vazio para criar um caminho. Clique novamente para alternar entre retas e curvas. Caminhos conectados à Terra brilham em azul!
+        </p>
+
+        <div class="orbital-actions">
+          <button id="p2-btn-clear" class="btn btn-ghost" type="button">🧹 Limpar</button>
+          <button id="p2-btn-new" class="btn btn-ghost" type="button">🎲 Novo Mapa</button>
+          <button id="p2-btn-launch" class="btn btn-primary" type="button">🚀 Lançar Foguete</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         PHASE 3: LANÇAMENTO PERFEITO
+         ===================================================== -->
+    <section id="screen-phase-3" class="phase-container hidden">
+      <div class="phase-header">
+        <div class="phase-title-group">
+          <h2>🔥 Fase 3 — Lançamento Perfeito</h2>
+          <p>Aperte ESPAÇO na zona verde! A cada acerto o cursor acelera mais até a ignição final!</p>
+        </div>
+        <div class="hud-strip">
+          <div class="hud-pill"><span class="lbl">ETAPA</span> <span id="p3-stage">1/8</span></div>
+          <div class="hud-pill"><span class="lbl">VELOC.</span> <span id="p3-speed" style="color:var(--accent-gold)">1.0x</span></div>
+          <div class="hud-pill"><span class="lbl">TENTATIVAS</span> <span id="p3-lives">❤️❤️❤️❤️</span></div>
+          <div class="hud-pill"><span class="lbl">PONTOS</span> <span id="p3-score" style="color:var(--accent-blue)">0</span></div>
+        </div>
+      </div>
+
+      <div class="launch-stage">
+        <div class="launchpad-visual" id="p3-visual">
+          <div class="gantry-tower"></div>
+          <div class="rocket-actor" id="p3-rocket">
+            <svg viewBox="0 0 90 165" width="82" height="162" aria-label="Foguete NASA Saturn">
+              <defs>
+                <linearGradient id="p3BodyGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#cbd5e1"/>
+                  <stop offset="45%" stop-color="#ffffff"/>
+                  <stop offset="100%" stop-color="#94a3b8"/>
+                </linearGradient>
+                <linearGradient id="p3NoseGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#7dd3fc"/>
+                  <stop offset="100%" stop-color="#0284c7"/>
+                </linearGradient>
+              </defs>
+              <!-- Side Boosters -->
+              <rect x="11" y="76" width="12" height="58" rx="6" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+              <rect x="67" y="76" width="12" height="58" rx="6" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+              <path d="M11 82 Q17 66 23 82 Z" fill="#ef4444"/>
+              <path d="M67 82 Q73 66 79 82 Z" fill="#ef4444"/>
+              <!-- Fins -->
+              <path d="M23 114 L3 145 L23 136 Z" fill="#ef4444" stroke="#991b1b" stroke-width="1.2"/>
+              <path d="M67 114 L87 145 L67 136 Z" fill="#ef4444" stroke="#991b1b" stroke-width="1.2"/>
+              <!-- Main Body -->
+              <path d="M45 6 C61 28 66 64 66 134 L24 134 C24 64 29 28 45 6 Z" fill="url(#p3BodyGrad)" stroke="#64748b" stroke-width="1.8"/>
+              <!-- Nose Cone -->
+              <path d="M45 6 C54 19 59 33 61 46 L29 46 C31 33 36 19 45 6 Z" fill="url(#p3NoseGrad)"/>
+              <!-- Gold & Dark Stripes -->
+              <rect x="25" y="100" width="40" height="9" fill="#fbbf24"/>
+              <rect x="25" y="114" width="40" height="6" fill="#0f172a"/>
+              <!-- Cockpit Window -->
+              <circle cx="45" cy="70" r="11" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+              <circle cx="41.5" cy="66.5" r="3.5" fill="#e0f2fe" opacity="0.85"/>
+              <!-- Main & Booster Nozzles -->
+              <path d="M32 134 L28 148 L62 148 L58 134 Z" fill="#334155" stroke="#94a3b8" stroke-width="1.2"/>
+              <path d="M13 134 L11 143 L23 143 L21 134 Z" fill="#475569"/>
+              <path d="M69 134 L67 143 L79 143 L77 134 Z" fill="#475569"/>
+            </svg>
+            <div class="rocket-flame"></div>
+          </div>
+          <div class="launchpad-ground"></div>
+        </div>
+
+        <div class="launch-panel">
+          <div class="calib-stage-banner">
+            <span id="p3-stage-name">1. Pressurização</span>
+            <span class="speed-tag" id="p3-speed-label">Devagarzinho • 1.0x</span>
+          </div>
+
+          <div class="calib-steps" id="p3-steps"></div>
+
+          <div style="text-align:center; font-weight:700; min-height:24px; font-size:0.9rem;" id="p3-feedback">
+            Aperte ESPAÇO ou clique no botão quando o cursor entrar no verde!
+          </div>
+
+          <div class="precision-track" id="p3-track">
+            <div class="precision-zone-green" id="p3-zone-green"></div>
+            <div class="precision-zone-gold" id="p3-zone-gold"></div>
+            <div class="precision-cursor" id="p3-cursor" style="left: 10%;"></div>
+          </div>
+
+          <button id="p3-btn-action" class="btn btn-gold launch-big-btn" type="button">
+            ⚡ TRAVAR / LANÇAR! (Espaço)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         PHASE 4: DESVIO DE ASTEROIDES
+         ===================================================== -->
+    <section id="screen-phase-4" class="phase-container hidden">
+      <div class="phase-header">
+        <div class="phase-title-group">
+          <h2>☄️ Fase 4 — Desvio de Asteroides</h2>
+          <p>Desvie das rochas espaciais e colete as estrelas de dados douradas!</p>
+        </div>
+        <div class="hud-strip">
+          <div class="hud-pill"><span class="lbl">ESTRELAS</span> <span id="p4-stars" style="color:var(--accent-gold)">0/12</span></div>
+          <div class="hud-pill"><span class="lbl">VIDAS</span> <span id="p4-lives">❤️❤️</span></div>
+          <div class="hud-pill"><span class="lbl">PONTOS</span> <span id="p4-score" style="color:var(--accent-blue)">0</span></div>
+        </div>
+      </div>
+
+      <div class="canvas-wrapper">
+        <canvas id="p4-canvas" class="game-canvas"></canvas>
+        <div id="p4-overlay" class="canvas-overlay-msg">
+          <h3 style="font-size:1.4rem;">Cinturão de Asteroides à Frente!</h3>
+          <p style="color:var(--text-muted); max-width:420px; font-size:0.9rem;">
+            Use <strong>↑ / ↓</strong>, <strong>W / S</strong>, o <strong>mouse</strong> ou arraste o dedo na tela para pilotar.
+          </p>
+          <button id="p4-btn-start" class="btn btn-primary" type="button">🚀 Iniciar Travessia</button>
+        </div>
+      </div>
+
+      <div class="touch-controls-row">
+        <button id="p4-touch-up" class="touch-pad-btn" type="button">▲ SUBIR</button>
+        <button id="p4-touch-down" class="touch-pad-btn" type="button">▼ DESCER</button>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         PHASE 5: POUSO SEGURO
+         ===================================================== -->
+    <section id="screen-phase-5" class="phase-container hidden">
+      <div class="phase-header">
+        <div class="phase-title-group">
+          <h2>🌕 Fase 5 — Pouso Seguro</h2>
+          <p>Use os propulsores para pousar devagar e alinhado na plataforma verde.</p>
+        </div>
+        <div class="hud-strip">
+          <div class="hud-pill"><span class="lbl">VEL. VERT</span> <span id="p5-vy">0.0</span></div>
+          <div class="hud-pill"><span class="lbl">COMBUSTÍVEL</span> <span id="p5-fuel" style="color:var(--accent-gold)">100%</span></div>
+          <div class="hud-pill"><span class="lbl">ALTITUDE</span> <span id="p5-alt" style="color:var(--accent-blue)">100m</span></div>
+        </div>
+      </div>
+
+      <div class="canvas-wrapper">
+        <canvas id="p5-canvas" class="game-canvas"></canvas>
+        <div id="p5-overlay" class="canvas-overlay-msg">
+          <h3 id="p5-overlay-title" style="font-size:1.4rem;">Aproximação Lunar Final</h3>
+          <p id="p5-overlay-desc" style="color:var(--text-muted); max-width:440px; font-size:0.9rem;">
+            Use <strong>↑</strong> (Propulsor Principal) e <strong>← / →</strong> para alinhar a cápsula.
+            Pouse com a velocidade vertical em <strong>verde</strong> sobre a plataforma iluminada!
+          </p>
+          <button id="p5-btn-start" class="btn btn-gold" type="button">🌕 Iniciar Descida</button>
+        </div>
+      </div>
+
+      <div class="touch-controls-row">
+        <button id="p5-touch-left" class="touch-pad-btn" type="button">◀ ESQ</button>
+        <button id="p5-touch-thrust" class="touch-pad-btn thrust-main" type="button">🔥 PROPULSOR</button>
+        <button id="p5-touch-right" class="touch-pad-btn" type="button">DIR ▶</button>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         PHASE 6: JOGO 4 — MEMÓRIA ESPACIAL
+         ===================================================== -->
+    <section id="screen-phase-6" class="phase-container hidden">
+      <div class="phase-header">
+        <div class="phase-title-group">
+          <h2>🧠 Jogo 4 — Memória Espacial</h2>
+          <p>Encontre todos os pares espaciais e descubra curiosidades reais sobre Katherine Johnson!</p>
+        </div>
+        <div class="hud-strip">
+          <div class="hud-pill"><span class="lbl">PARES</span> <span id="p6-pairs" style="color:var(--accent-gold)">0/6</span></div>
+          <div class="hud-pill"><span class="lbl">TENTATIVAS</span> <span id="p6-tries">0</span></div>
+          <div class="hud-pill"><span class="lbl">PONTOS</span> <span id="p6-score" style="color:var(--accent-blue)">0</span></div>
+        </div>
+      </div>
+
+      <div id="p6-curiosity" class="memory-curiosity-banner">
+        <div class="memory-curiosity-emoji" id="p6-cur-emoji">✨</div>
+        <div>
+          <div style="font-size:0.75rem; font-weight:800; text-transform:uppercase; color:var(--accent-gold); letter-spacing:0.06em;">
+            Curiosidade Histórica
+          </div>
+          <div id="p6-cur-text" style="font-size:0.88rem; color:#e2e8f0;">
+            Vire duas cartas para encontrar pares e desbloquear fatos sobre Katherine Johnson!
+          </div>
+        </div>
+      </div>
+
+      <div id="p6-grid" class="memory-grid"></div>
+
+      <div class="orbital-actions">
+        <button id="p6-btn-restart" class="btn btn-ghost" type="button">🔀 Embaralhar Novamente</button>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         PHASE 7: JOGO 6 — CÓDIGO OCULTO (TERMO / WORDLE)
+         ===================================================== -->
+    <section id="screen-phase-7" class="phase-container hidden">
+      <div class="phase-header">
+        <div class="phase-title-group">
+          <h2>🔐 Jogo 6 — Código Oculto</h2>
+          <p>Adivinhe a palavra secreta da NASA em até 6 tentativas usando a dica.</p>
+        </div>
+        <div class="hud-strip">
+          <div class="hud-pill"><span class="lbl">TENTATIVA</span> <span id="p7-attempt">1/6</span></div>
+          <div class="hud-pill"><span class="lbl">LETRAS</span> <span id="p7-len" style="color:var(--accent-blue)">6</span></div>
+          <div class="hud-pill"><span class="lbl">ACERTOS</span> <span id="p7-wins" style="color:var(--accent-gold)">0</span></div>
+        </div>
+      </div>
+
+      <div class="wordle-hint-box">
+        💡 <strong>Dica:</strong> <span id="p7-hint">Carregando dica...</span>
+      </div>
+
+      <div id="p7-feedback" style="text-align:center; font-weight:700; min-height:22px; font-size:0.9rem; color:var(--accent-gold);"></div>
+
+      <div id="p7-board" class="wordle-board"></div>
+
+      <div id="p7-keyboard" class="wordle-keyboard"></div>
+
+      <div class="orbital-actions" style="margin-top:4px;">
+        <button id="p7-btn-new" class="btn btn-ghost btn-sm" type="button">🔄 Nova Palavra</button>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         PHASE 8: JOGO 7 — CAÇA-PALAVRAS NASA
+         ===================================================== -->
+    <section id="screen-phase-8" class="phase-container hidden">
+      <div class="phase-header">
+        <div class="phase-title-group">
+          <h2>🔍 Jogo 7 — Caça-Palavras NASA</h2>
+          <p>Clique/toque e arraste sobre as letras para encontrar todas as palavras escondidas.</p>
+        </div>
+        <div class="hud-strip">
+          <div class="hud-pill"><span class="lbl">ENCONTRADAS</span> <span id="p8-found" style="color:var(--accent-gold)">0/6</span></div>
+          <div class="hud-pill"><span class="lbl">GRADE</span> <span id="p8-size" style="color:var(--accent-blue)">10x10</span></div>
+        </div>
+      </div>
+
+      <div class="ws-layout">
+        <div id="p8-grid" class="ws-grid"></div>
+        <div id="p8-words" class="ws-word-list"></div>
+        <div class="orbital-actions">
+          <button id="p8-btn-new" class="btn btn-ghost" type="button">🎲 Novo Tabuleiro</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         PHASE 9: JOGO 8 — QUEBRA-CABEÇA DESLIZANTE
+         ===================================================== -->
+    <section id="screen-phase-9" class="phase-container hidden">
+      <div class="phase-header">
+        <div class="phase-title-group">
+          <h2>🧩 Jogo 8 — Quebra-Cabeça Deslizante</h2>
+          <p>Escolha uma foto espacial abaixo e deslize as peças para montar a imagem completa!</p>
+        </div>
+        <div class="hud-strip">
+          <div class="hud-pill"><span class="lbl">MOV.</span> <span id="p9-moves" style="color:var(--accent-blue)">0</span></div>
+          <div class="hud-pill"><span class="lbl">TEMPO</span> <span id="p9-timer">00:00</span></div>
+          <div class="hud-pill"><span class="lbl">REC. MOV.</span> <span id="p9-best-moves" style="color:var(--accent-gold)">--</span></div>
+          <div class="hud-pill"><span class="lbl">REC. TEMPO</span> <span id="p9-best-time" style="color:var(--accent-gold)">--:--</span></div>
+          <div class="hud-pill"><span class="lbl">GRADE</span> <span id="p9-size" style="color:var(--accent-blue)">4x4</span></div>
+        </div>
+      </div>
+
+      <div class="slide-layout">
+        <!-- 4 Miniaturas Clicáveis (sem legendas) -->
+        <div class="p9-thumbs" id="p9-thumbs">
+          <div class="p9-thumb-card active" data-opt="1" role="button" tabindex="0" aria-label="Selecionar foto 1">
+            <img id="p9-thumb-1" alt="Foto espacial 1" />
+          </div>
+          <div class="p9-thumb-card" data-opt="2" role="button" tabindex="0" aria-label="Selecionar foto 2">
+            <img id="p9-thumb-2" alt="Foto espacial 2" />
+          </div>
+          <div class="p9-thumb-card" data-opt="3" role="button" tabindex="0" aria-label="Selecionar foto 3">
+            <img id="p9-thumb-3" alt="Foto espacial 3" />
+          </div>
+          <div class="p9-thumb-card" data-opt="4" role="button" tabindex="0" aria-label="Selecionar foto 4">
+            <img id="p9-thumb-4" alt="Foto espacial 4" />
+          </div>
+        </div>
+
+        <div class="slide-board-wrap">
+          <div id="p9-grid" class="slide-grid show-numbers" data-size="4"></div>
+          <div id="p9-preview" class="slide-preview-overlay hidden">
+            <img id="p9-preview-img" alt="Prévia da foto completa" />
+          </div>
+          <div id="p9-loading" class="p9-loading-overlay">
+            <div style="font-size:2rem;">🛰️</div>
+            <div id="p9-loading-text">Carregando imagem espacial...</div>
+          </div>
+        </div>
+
+        <p class="orbital-tip">
+          Clique em qualquer peça na mesma linha ou coluna do espaço vazio para deslizar (ou use as setas do teclado).
+        </p>
+
+        <div class="orbital-actions">
+          <button id="p9-btn-shuffle" class="btn btn-primary" type="button">🔀 Embaralhar</button>
+          <button id="p9-btn-numbers" class="btn btn-ghost active-toggle" type="button">🔢 Ocultar Números</button>
+          <button id="p9-btn-preview" class="btn btn-ghost" type="button">👁️ Ver Prévia</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         PHASE 10: JOGO 9 — LINHA DO TEMPO
+         ===================================================== -->
+    <section id="screen-phase-10" class="phase-container hidden">
+      <div class="phase-header">
+        <div class="phase-title-group">
+          <h2>📜 Jogo 9 — Linha do Tempo: Katherine Johnson</h2>
+          <p>Use as setas ↑ e ↓ para ordenar os marcos do mais antigo (topo) ao mais recente (baixo).</p>
+        </div>
+        <div class="hud-strip">
+          <div class="hud-pill"><span class="lbl">EVENTOS</span> <span id="p10-count" style="color:var(--accent-blue)">6</span></div>
+          <div class="hud-pill"><span class="lbl">TENTATIVAS</span> <span id="p10-checks" style="color:var(--accent-gold)">0</span></div>
+        </div>
+      </div>
+
+      <div id="p10-feedback" style="text-align:center; font-weight:700; min-height:22px; font-size:0.92rem; color:var(--text-muted);">
+        Organize os cartões na ordem cronológica correta e clique em "Verificar Ordem".
+      </div>
+
+      <div id="p10-list" class="timeline-list"></div>
+
+      <div class="orbital-actions">
+        <button id="p10-btn-shuffle" class="btn btn-ghost" type="button">🔀 Embaralhar</button>
+        <button id="p10-btn-check" class="btn btn-gold" type="button">✅ Verificar Ordem</button>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         PHASE 11: JOGO 11 — ÓRBITA DE KATHERINE: DESVIO MATEMÁTICO
+         ===================================================== -->
+    <section id="screen-phase-11" class="phase-container hidden">
+      <div class="phase-header">
+        <div class="phase-title-group">
+          <h2>🛸 Jogo 11 — Órbita de Katherine: Desvio Matemático</h2>
+          <p>Resolva os cálculos rápidos antes da colisão para desviar o Módulo Lunar Eagle dos asteroides!</p>
+        </div>
+        <div class="hud-strip">
+          <div class="hud-pill"><span class="lbl">DESVIOS</span> <span id="p11-goal" style="color:var(--accent-gold)">0/7</span></div>
+          <div class="hud-pill"><span class="lbl">DISTÂNCIA</span> <span id="p11-dist">0 km</span></div>
+          <div class="hud-pill"><span class="lbl">PONTOS</span> <span id="p11-score" style="color:var(--accent-blue)">0</span></div>
+          <div class="hud-pill"><span class="lbl">RECORDE</span> <span id="p11-record" style="color:var(--accent-gold)">0</span></div>
+        </div>
+      </div>
+
+      <div class="p11-stage-wrap">
+        <canvas id="p11-canvas" class="game-canvas"></canvas>
+        <div id="p11-combo" class="p11-combo-pill">🔥 COMBO 2x</div>
+        <div id="p11-toast" class="p11-toast">TRAJETÓRIA RECALCULADA!</div>
+        <div id="p11-overlay" class="canvas-overlay-msg">
+          <h3 style="font-size:1.35rem;">Computador Humano da NASA</h3>
+          <p style="color:var(--text-muted); max-width:440px; font-size:0.88rem;">
+            Um cinturão de asteroides bloqueia a rota do <strong>Módulo Lunar Eagle</strong> rumo à Lua.
+            Digite a resposta pelo teclado (ou nos botões abaixo) e aperte <strong>Enter</strong> para desviar!
+          </p>
+          <button id="p11-btn-start" class="btn btn-gold" type="button">🚀 Iniciar Missão</button>
+        </div>
+      </div>
+
+      <div class="p11-console" id="p11-console">
+        <div class="p11-timer-row">
+          <div class="p11-alert-tag" id="p11-alert-tag">⚠️ ASTEROIDE EM ROTA</div>
+          <div class="p11-timer-track">
+            <div class="p11-timer-fill" id="p11-timer-fill"></div>
+          </div>
+          <div class="p11-timer-text" id="p11-timer-text">10.0s</div>
+        </div>
+
+        <div class="p11-math-row">
+          <div class="p11-equation" id="p11-equation">-- + -- = ?</div>
+          <div class="p11-answer" id="p11-answer">
+            <span class="p11-placeholder">Digite...</span>
+          </div>
+        </div>
+
+        <div class="p11-keypad" id="p11-keypad">
+          <button class="p11-key" data-k="1" type="button">1</button>
+          <button class="p11-key" data-k="2" type="button">2</button>
+          <button class="p11-key" data-k="3" type="button">3</button>
+          <button class="p11-key" data-k="4" type="button">4</button>
+          <button class="p11-key" data-k="5" type="button">5</button>
+          <button class="p11-key util" data-k="BACK" type="button" aria-label="Apagar">⌫</button>
+
+          <button class="p11-key" data-k="6" type="button">6</button>
+          <button class="p11-key" data-k="7" type="button">7</button>
+          <button class="p11-key" data-k="8" type="button">8</button>
+          <button class="p11-key" data-k="9" type="button">9</button>
+          <button class="p11-key" data-k="0" type="button">0</button>
+          <button class="p11-key util" data-k="CLEAR" type="button" aria-label="Limpar">C</button>
+
+          <button class="p11-key util" data-k="-" type="button" aria-label="Negativo">±</button>
+          <button class="p11-key submit" data-k="SUBMIT" type="button">🚀 Calcular Trajetória</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- =====================================================
+       SHARED MODAL (VICTORY / DEFEAT / CURIOSITY)
+       ===================================================== -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div id="modal-stars" class="modal-stars"></div>
+      <h2 id="modal-title" class="modal-title">Missão Concluída!</h2>
+      <div id="modal-score" class="modal-score">+500 pontos</div>
+
+      <div id="modal-curiosity-box" class="curiosity-box">
+        <div class="curiosity-header">✨ Curiosidade Histórica — Katherine Johnson</div>
+        <p id="modal-curiosity-text" class="curiosity-text"></p>
+      </div>
+
+      <div id="modal-actions" class="modal-actions">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+    <script src="JOGO.JS"></script>
+
+</body>
+</html>
